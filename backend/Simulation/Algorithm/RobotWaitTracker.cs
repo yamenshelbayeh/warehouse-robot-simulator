@@ -1,13 +1,17 @@
 
+
 namespace Simulation.Algorithms;
 
 public sealed class RobotWaitTracker
 {
+    public const int DefaultWaitThreshold = 3;
+
     private readonly Dictionary<int, int> waitCounts = new();
 
     public int WaitThreshold { get; }
 
-    public RobotWaitTracker(int waitThreshold = 3)
+    public RobotWaitTracker(
+        int waitThreshold = DefaultWaitThreshold)
     {
         if (waitThreshold < 1)
         {
@@ -18,7 +22,54 @@ public sealed class RobotWaitTracker
         WaitThreshold = waitThreshold;
     }
 
-    // Records what happened to a robot during one tick.
+    // Calculate the next waiting count.
+    // The backend can use this without keeping
+    // a tracker object alive between API requests.
+    public static int CalculateNextCount(
+        int previousCount,
+        bool isTryingToMove,
+        bool moved)
+    {
+        if (previousCount < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(previousCount));
+        }
+
+        if (!isTryingToMove || moved)
+        {
+            return 0;
+        }
+
+        if (previousCount == int.MaxValue)
+        {
+            return int.MaxValue;
+        }
+
+        return previousCount + 1;
+    }
+
+    // Check whether a robot has waited too long.
+    public static bool NeedsAttentionAfter(
+        int waitCount,
+        int threshold = DefaultWaitThreshold)
+    {
+        if (waitCount < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(waitCount));
+        }
+
+        if (threshold < 1)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(threshold));
+        }
+
+        return waitCount >= threshold;
+    }
+
+    // Original tracker API, kept for existing tests.
     public void RecordTick(
         int robotId,
         bool isTryingToMove,
@@ -30,32 +81,33 @@ public sealed class RobotWaitTracker
                 nameof(robotId));
         }
 
-        // Reset the counter when the robot moves
-        // or no longer needs to move.
-        if (!isTryingToMove || moved)
+        int nextCount = CalculateNextCount(
+            GetWaitCount(robotId),
+            isTryingToMove,
+            moved);
+
+        if (nextCount == 0)
         {
             waitCounts.Remove(robotId);
-            return;
         }
-
-        int previous = GetWaitCount(robotId);
-
-        if (previous < int.MaxValue)
+        else
         {
-            waitCounts[robotId] = previous + 1;
+            waitCounts[robotId] = nextCount;
         }
     }
 
-    // Returns the number of consecutive waiting ticks.
     public int GetWaitCount(int robotId)
     {
         return waitCounts.TryGetValue(
-            robotId, out int count) ? count : 0;
+            robotId,
+            out int count) ? count : 0;
     }
 
-    // Flags robots that have waited too long.
     public bool NeedsAttention(int robotId)
     {
-        return GetWaitCount(robotId) >= WaitThreshold;
+        return NeedsAttentionAfter(
+            GetWaitCount(robotId),
+            WaitThreshold);
     }
 }
+
