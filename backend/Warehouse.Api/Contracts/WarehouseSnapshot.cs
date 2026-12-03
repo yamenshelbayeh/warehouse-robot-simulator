@@ -2,6 +2,7 @@
 using Simulation.Algorithms;
 using Simulation.Models;
 using Warehouse.Api.Domain;
+using Warehouse.Api.Integration;
 using WarehouseModel = Warehouse.Api.Domain.Warehouse;
 
 namespace Warehouse.Api.Contracts;
@@ -19,7 +20,8 @@ public sealed record RobotView(
     bool Enabled,
     bool CarryingItem,
     int WaitTicks,
-    bool NeedsAttention);
+    bool NeedsAttention,
+    bool PossibleDeadlock);
 
 public sealed record TaskView(
     Guid Id,
@@ -59,6 +61,12 @@ public sealed record WarehouseSnapshot(
     public static WarehouseSnapshot From(
         WarehouseModel warehouse)
     {
+        var possibleDeadlocks =
+            RobotBlockageAnalyzer.FindPossibleDeadlocks(
+                warehouse,
+                new SimulationAdapter())
+            .ToHashSet();
+
         return new WarehouseSnapshot(
             warehouse.Id,
             warehouse.Name,
@@ -87,7 +95,8 @@ public sealed record WarehouseSnapshot(
                     r.CarryingItem,
                     r.WaitTicks,
                     RobotWaitTracker.NeedsAttentionAfter(
-                        r.WaitTicks)))
+                        r.WaitTicks),
+                    possibleDeadlocks.Contains(r.Id)))
                 .ToArray(),
 
             warehouse.Tasks
@@ -123,4 +132,5 @@ public sealed record WarehouseSnapshot(
                 .ToArray());
     }
 }
+
 

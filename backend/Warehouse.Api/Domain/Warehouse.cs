@@ -1,4 +1,5 @@
 
+
 using Simulation.Algorithms;
 using Simulation.Models;
 
@@ -15,7 +16,6 @@ public sealed class Warehouse
 
     public int Rows { get; private set; }
     public int Columns { get; private set; }
-
     public long Tick { get; private set; }
     public long Revision { get; private set; }
 
@@ -26,20 +26,18 @@ public sealed class Warehouse
     public List<CellReservation> Reservations { get; private set; } = [];
 
     public static Warehouse Create(
-        string name,
-        int rows,
-        int columns)
+        string name, int rows, int columns)
     {
         Require(
             !string.IsNullOrWhiteSpace(name)
-            && name.Trim().Length <= 100,
+                && name.Trim().Length <= 100,
             "invalid_name",
             "Name must contain 1 to 100 characters.",
             400);
 
         Require(
             rows is >= 1 and <= 50
-            && columns is >= 1 and <= 50,
+                && columns is >= 1 and <= 50,
             "invalid_dimensions",
             "Grid dimensions must be between 1 and 50.",
             400);
@@ -59,7 +57,7 @@ public sealed class Warehouse
                 warehouse.Cells.Add(
                     new GridCell(
                         warehouse.Id,
-                        new Position(row, column),
+                        new(row, column),
                         CellType.Empty));
             }
         }
@@ -68,17 +66,12 @@ public sealed class Warehouse
     }
 
     public void CheckRevision(long expected)
-    {
-        Require(
+        => Require(
             expected == Revision,
             "stale_revision",
             "The warehouse changed. Fetch it again before retrying.");
-    }
 
-    internal void CommitRevision()
-    {
-        Revision++;
-    }
+    internal void CommitRevision() => Revision++;
 
     public void SetCell(Position position, CellType type)
     {
@@ -104,8 +97,8 @@ public sealed class Warehouse
         Require(
             !Tasks.Any(t =>
                 t.Pickup == position ||
-                t.Dropoff == position)
-            || cell.Type == type,
+                t.Dropoff == position) ||
+            cell.Type == type,
             "task_station_in_use",
             "A station referenced by a task cannot be changed.");
 
@@ -128,8 +121,8 @@ public sealed class Warehouse
             "This cell already contains a robot.");
 
         Require(
-            battery is >= 0 and <= 100
-            && capacity is >= 1 and <= 1000,
+            battery is >= 0 and <= 100 &&
+            capacity is >= 1 and <= 1000,
             "invalid_robot",
             "Battery must be 0–100 and capacity 1–1000.",
             400);
@@ -178,8 +171,8 @@ public sealed class Warehouse
             400);
 
         Require(
-            load is >= 1 and <= 1000
-            && priority is >= 0 and <= 10,
+            load is >= 1 and <= 1000 &&
+            priority is >= 0 and <= 10,
             "invalid_task",
             "Load must be 1–1000 and priority 0–10.",
             400);
@@ -188,6 +181,7 @@ public sealed class Warehouse
             Id, pickup, dropoff, load, priority);
 
         Tasks.Add(task);
+
         return task;
     }
 
@@ -241,8 +235,8 @@ public sealed class Warehouse
                 "Robot must be enabled, idle, reachable, have enough capacity and battery for both legs plus 10 reserve.");
         }
 
-        var selectedId = requestedRobotId
-            ?? algorithms.FindBestRobot(
+        var selectedId = requestedRobotId ??
+            algorithms.FindBestRobot(
                 this, eligible, task.Pickup);
 
         Require(
@@ -259,8 +253,6 @@ public sealed class Warehouse
 
         task.Status = DeliveryStatus.Assigned;
         robot.State = RobotState.MovingToPickup;
-
-        // NEW: A fresh assignment starts with no waits.
         robot.WaitTicks = 0;
 
         return assignment;
@@ -307,8 +299,19 @@ public sealed class Warehouse
 
         var accepted = new Dictionary<int, Position>();
 
-        // Keep all starting cells occupied during the tick.
-        // Higher-priority tasks are considered first.
+        // NEW: Only investigate recovery after a
+        // moving robot has waited long enough.
+        (int RobotId, Position Target)? recovery = null;
+
+        if (Robots.Any(r =>
+            active.ContainsKey(r.Id) &&
+            r.WaitTicks >=
+                RobotWaitTracker.DefaultWaitThreshold))
+        {
+            recovery = algorithms.FindRecoveryMove(this);
+        }
+
+        // Higher-priority tasks move first.
         foreach (var robot in Robots
             .OrderByDescending(r =>
                 active.TryGetValue(r.Id, out var a)
@@ -318,37 +321,54 @@ public sealed class Warehouse
         {
             var next = robot.Position;
 
-            if (active.TryGetValue(
-                robot.Id, out var assignment))
+            bool moving =
+                robot.State is
+                    RobotState.MovingToPickup or
+                    RobotState.MovingToDropoff;
+
+            // NEW: Validate a possible recovery move.
+            bool useRecovery =
+                recovery is { } proposal &&
+                proposal.RobotId == robot.Id &&
+                active.ContainsKey(robot.Id) &&
+                moving &&
+                robot.Battery > BatteryReserve &&
+                IsSafeRecoveryTarget(
+                    robot,
+                    proposal.Target,
+                    from);
+
+            if (useRecovery)
+            {
+                next = recovery!.Value.Target;
+            }
+            else if (active.TryGetValue(
+                robot.Id, out var assignment) && moving)
             {
                 var task = TaskById(assignment.TaskId);
 
-                if (robot.State is
-                    RobotState.MovingToPickup or
-                    RobotState.MovingToDropoff)
+                var goal =
+                    robot.State == RobotState.MovingToPickup
+                        ? task.Pickup
+                        : task.Dropoff;
+
+                var path = algorithms.FindPath(
+                    this,
+                    robot.Position,
+                    goal,
+                    Robots
+                        .Where(r => r.Id != robot.Id)
+                        .Select(r => from[r.Id]));
+
+                if (path.Count > 1 &&
+                    robot.Battery > BatteryReserve)
                 {
-                    var goal =
-                        robot.State == RobotState.MovingToPickup
-                            ? task.Pickup
-                            : task.Dropoff;
-
-                    var path = algorithms.FindPath(
-                        this,
-                        robot.Position,
-                        goal,
-                        Robots
-                            .Where(r => r.Id != robot.Id)
-                            .Select(r => from[r.Id]));
-
-                    if (path.Count > 1 &&
-                        robot.Battery > BatteryReserve)
-                    {
-                        next = path[1];
-                    }
+                    next = path[1];
                 }
             }
 
-            // Reject a move if it conflicts with another robot.
+            // Existing collision check remains active.
+            // It can reject recovery proposals too.
             if (Robots
                 .Where(r => r.Id != robot.Id)
                 .Any(other =>
@@ -373,8 +393,6 @@ public sealed class Warehouse
             var previousPosition = from[robot.Id];
             var next = accepted[robot.Id];
 
-            // NEW: Determine whether the robot needed
-            // to move before its state changes this tick.
             bool tryingToMove = false;
 
             if (active.TryGetValue(
@@ -412,7 +430,6 @@ public sealed class Warehouse
                 robot.Battery--;
             }
 
-            // NEW: Automatically update the waiting count.
             robot.WaitTicks =
                 RobotWaitTracker.CalculateNextCount(
                     robot.WaitTicks,
@@ -464,6 +481,38 @@ public sealed class Warehouse
         Tick = nextTick;
     }
 
+    // NEW: The domain validates recovery destinations
+    // independently of the algorithm's proposal.
+    private bool IsSafeRecoveryTarget(
+        WarehouseRobot robot,
+        Position target,
+        IReadOnlyDictionary<int, Position> from)
+    {
+        if (target.Row < 0 ||
+            target.Row >= Rows ||
+            target.Column < 0 ||
+            target.Column >= Columns)
+        {
+            return false;
+        }
+
+        int distance =
+            Math.Abs(target.Row - robot.Row) +
+            Math.Abs(target.Column - robot.Column);
+
+        if (distance != 1)
+        {
+            return false;
+        }
+
+        if (CellAt(target).Type != CellType.Empty)
+        {
+            return false;
+        }
+
+        return from.Values.All(p => p != target);
+    }
+
     private GridCell CellAt(Position position)
     {
         Require(
@@ -500,9 +549,9 @@ public sealed class Warehouse
     {
         if (!condition)
         {
-            throw new RuleViolation(
-                code, message, status);
+            throw new RuleViolation(code, message, status);
         }
     }
 }
+
 
