@@ -1,4 +1,3 @@
-
 using Simulation.Models;
 using System.Text.Json.Serialization;
 
@@ -14,7 +13,8 @@ public enum DeliveryStatus
     Assigned,
     InProgress,
     Completed,
-    Cancelled
+    Cancelled,
+    Failed
 }
 
 public sealed class RuleViolation(
@@ -38,8 +38,10 @@ public sealed class GridCell
             (warehouseId, position.Row, position.Column, type);
 
     public Guid WarehouseId { get; private set; }
+
     public int Row { get; private set; }
     public int Column { get; private set; }
+
     public CellType Type { get; internal set; }
 
     public Position Position => new(Row, Column);
@@ -77,8 +79,8 @@ public sealed class WarehouseRobot
     public bool Enabled { get; internal set; } = true;
     public bool CarryingItem { get; internal set; }
 
-    // NEW: consecutive ticks blocked while trying to move.
-    // Entity Framework will persist this property.
+    // Card 3: Track consecutive ticks spent waiting.
+    // EF Core persists this value in PostgreSQL.
     public int WaitTicks { get; internal set; }
 
     public Position Position => new(Row, Column);
@@ -105,10 +107,12 @@ public sealed class DeliveryTask
     }
 
     public Guid WarehouseId { get; private set; }
+
     public Guid Id { get; private set; }
 
     public int PickupRow { get; private set; }
     public int PickupColumn { get; private set; }
+
     public int DropoffRow { get; private set; }
     public int DropoffColumn { get; private set; }
 
@@ -117,8 +121,11 @@ public sealed class DeliveryTask
 
     public DeliveryStatus Status { get; internal set; }
 
-    public Position Pickup => new(PickupRow, PickupColumn);
-    public Position Dropoff => new(DropoffRow, DropoffColumn);
+    public Position Pickup =>
+        new(PickupRow, PickupColumn);
+
+    public Position Dropoff =>
+        new(DropoffRow, DropoffColumn);
 }
 
 public sealed class TaskAssignment
@@ -136,8 +143,10 @@ public sealed class TaskAssignment
              taskId, robotId, tick, true);
 
     public Guid WarehouseId { get; private set; }
+
     public Guid Id { get; private set; }
     public Guid TaskId { get; private set; }
+
     public int RobotId { get; private set; }
 
     public long AssignedAtTick { get; private set; }
@@ -165,12 +174,13 @@ public sealed class CellReservation
     }
 
     public Guid WarehouseId { get; private set; }
+
     public long Tick { get; private set; }
     public int RobotId { get; private set; }
 
     public int FromRow { get; private set; }
     public int FromColumn { get; private set; }
+
     public int Row { get; private set; }
     public int Column { get; private set; }
 }
-
