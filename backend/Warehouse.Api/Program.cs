@@ -10,19 +10,17 @@ using Warehouse.Api.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Console logging works for local development and containers.
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
-builder.Services.AddDbContext<WarehouseDbContext>(options =>
-    options.UseNpgsql(
+builder.Services.AddDbContext<WarehouseDbContext>(
+    options => options.UseNpgsql(
         builder.Configuration.GetConnectionString("Warehouse")));
 
 builder.Services.AddScoped<WarehouseService>();
 
 builder.Services.AddSingleton<
-    ISimulationAlgorithms,
-    SimulationAdapter>();
+    ISimulationAlgorithms, SimulationAdapter>();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -101,8 +99,7 @@ app.MapGet("/health/ready",
     {
         _ = await db.Warehouses.AnyAsync(ct);
 
-        return Results.Ok(
-            new { status = "ready" });
+        return Results.Ok(new { status = "ready" });
     }
     catch (Exception ex)
         when (ex is NpgsqlException or InvalidOperationException)
@@ -226,8 +223,6 @@ api.MapPost("/{id:guid}/tasks/{taskId:guid}/assign",
                 algorithms),
             ct));
 
-// NEW: Automatically assign the next eligible
-// pending delivery using priority scheduling.
 api.MapPost("/{id:guid}/tasks/assign-next",
     (Guid id,
      RevisionRequest request,
@@ -252,6 +247,23 @@ api.MapPost("/{id:guid}/tasks/{taskId:guid}/cancel",
             id,
             request.ExpectedRevision,
             w => w.CancelTask(taskId),
+            ct));
+
+// NEW: Explicitly record a delivery failure.
+// The existing revision and persistence rules
+// are retained.
+api.MapPost("/{id:guid}/tasks/{taskId:guid}/fail",
+    (Guid id,
+     Guid taskId,
+     RevisionRequest request,
+     WarehouseService service,
+     CancellationToken ct) =>
+        service.MutateAsync(
+            id,
+            request.ExpectedRevision,
+            w => DeliveryFailureHandler.FailTask(
+                w,
+                taskId),
             ct));
 
 api.MapPost("/{id:guid}/ticks",
@@ -289,4 +301,5 @@ static bool IsConflict(Exception ex)
        IsConflict(ex.InnerException);
 
 public partial class Program { }
+
 
