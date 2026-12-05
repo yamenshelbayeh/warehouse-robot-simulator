@@ -13,6 +13,9 @@
 **/dist/
 **/.vite/
 **/coverage/
+**/test-results/
+**/playwright-report/
+**/*.tsbuildinfo
 
 # Environment / secrets
 .env

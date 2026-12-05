@@ -7,7 +7,7 @@ This guide explains how to set up and run the Warehouse Robot Simulator backend 
 Before starting, install:
 
 - Visual Studio Code
-- .NET 9 SDK
+- .NET 10 SDK (the repository's `global.json` selects .NET 10)
 - PostgreSQL
 - Git
 
@@ -23,7 +23,7 @@ cd warehouse-robot-simulator
 code .
 ```
 
-Make sure you are using the `main` branch.
+Use the branch or reviewed commit you intend to verify. This final integration is developed on `yamen/final-integration` before a user-managed merge into `main`.
 
 ## 3. Build the Backend
 
@@ -88,9 +88,9 @@ To run all backend and simulation tests:
 dotnet test WarehouseRobotSimulator.sln --no-restore
 ```
 
-The project currently contains 41 tests covering simulation algorithms, business logic, API functionality, and database operations.
+The final integration currently contains 104 tests covering simulation algorithms, business logic, API functionality, database operations and migration upgrades. See [the verification report](final-integration.md) for what was actually executed.
 
-PostgreSQL integration tests require the database connection configured in Step 4 and permission to create test databases.
+PostgreSQL integration tests require `WAREHOUSE_TEST_POSTGRES` and permission to create test databases. Each test fixture creates and deletes only a generated `warehouse_tests_*` database; it never migrates or deletes the configured database. Use a disposable PostgreSQL instance for testing. If the variable is missing, database tests are skipped, so a passing unit-only run does not verify persistence.
 
 ## 7. Start the Backend
 
@@ -140,4 +140,6 @@ The delivery information is stored in PostgreSQL.
 - PostgreSQL stores warehouse, robot, and task information.
 - Erfan's simulation library provides A* pathfinding, robot selection, and collision checks.
 - The backend handles task assignment, battery rules, movement updates, and data persistence.
-- Advanced features such as automatic charging and deadlock recovery are planned for future development.
+- Erfan's wait tracking and constrained deadlock recovery are integrated and tested. Automatic charging and guaranteed progress in arbitrary layouts are not implemented.
+- To prepare a release without the EF CLI, `dotnet run --project backend/Warehouse.Api -- --migrate` applies migrations and exits. Normal startup does not migrate.
+- For Vercel and production hosting, follow [deployment handoff](deployment.md). Do not use the development Docker Compose credentials for a hosted database.

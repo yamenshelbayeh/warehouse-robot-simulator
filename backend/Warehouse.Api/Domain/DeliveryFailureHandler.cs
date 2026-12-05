@@ -40,6 +40,7 @@ public static class DeliveryFailureHandler
 
             // Stop the robot's current task.
             robot.State = RobotState.Idle;
+            robot.WaitTicks = 0;
 
             // Do not discard cargo after pickup.
             // A robot still carrying an item is not

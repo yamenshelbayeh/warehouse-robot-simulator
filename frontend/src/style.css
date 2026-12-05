@@ -1133,3 +1133,13 @@ footer {
     flex-direction: column;
   }
 }
+/* Live delivery controls share the existing dashboard palette. */
+.task-panel { margin-top: 24px; }
+.task-form { display: flex; flex-wrap: wrap; gap: 16px; padding: 20px 24px; align-items: end; }
+.task-form label { display: grid; gap: 6px; font-size: 13px; }
+.task-form input, .task-form select { min-width: 90px; max-width: 140px; padding: 8px; border: 1px solid #d5c6c6; border-radius: 6px; }
+.task-table-scroll { overflow-x: auto; padding: 0 24px 20px; }
+.task-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.task-table th, .task-table td { padding: 12px 8px; border-bottom: 1px solid #eadede; white-space: nowrap; }
+.task-panel button { padding: 8px 12px; margin-right: 6px; border: 1px solid #b4233a; border-radius: 6px; background: white; color: #861b2c; cursor: pointer; }
+.task-panel button:disabled { opacity: .5; cursor: default; }

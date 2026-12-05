@@ -1,7 +1,8 @@
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   api,
+  ApiError,
   type Position,
   type WarehouseSnapshot,
 } from './api';
@@ -11,8 +12,6 @@ import {
   advanceFleet,
   createInitialFleet,
   fleetFinished,
-  robotTarget,
-  type FleetRobot,
 } from './data/fleetSimulation';
 import './style.css';
 
@@ -300,7 +299,7 @@ function MainFleetStatus({
   selectedId,
   onSelect,
 }: {
-  robots: FleetRobot[];
+  robots: { id: string; phase: string }[];
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
@@ -342,11 +341,7 @@ function MainFleetStatus({
             >
               {robot.id}
               {' · '}
-              {robot.phase === 'Completed'
-                ? 'Done'
-                : robot.phase === 'ToPickup'
-                  ? 'Pickup'
-                  : 'Delivery'}
+              {robot.phase}
             </button>
           );
         })}
@@ -379,6 +374,7 @@ export default function App() {
     useState<WarehouseSnapshot | null>(null);
 
   const [busy, setBusy] = useState(false);
+  const commandInFlight = useRef(false);
   const [error, setError] = useState('');
   const [apiState, setApiState] =
     useState('Not connected');
@@ -396,32 +392,44 @@ export default function App() {
   const main = warehouseView === 'main';
   const live = mode === 'live';
 
-  const robot = snapshot?.robots[0];
-  const task = snapshot?.tasks[0];
+  const robot = snapshot?.robots.find(r => `R${r.id}` === selectedRobotId) ?? snapshot?.robots[0];
+  const assignment = snapshot?.assignments.filter(a => a.robotId === robot?.id)
+    .sort((a, b) => Number(b.active) - Number(a.active) || b.assignedAtTick - a.assignedAtTick)[0];
+  const task = snapshot?.tasks.find(t => t.id === assignment?.taskId);
+  const displayFleet = live ? {
+    tick: snapshot?.tick ?? 0,
+    robots: (snapshot?.robots ?? []).map(r => {
+      const a = snapshot?.assignments.filter(x => x.robotId === r.id)
+        .sort((x, y) => Number(y.active) - Number(x.active) || y.assignedAtTick - x.assignedAtTick)[0];
+      const t = snapshot?.tasks.find(x => x.id === a?.taskId);
+      return { id: `R${r.id}`, position: r.position, phase: r.state,
+        battery: r.battery, pickup: t?.pickup ?? r.position, dropoff: t?.dropoff ?? r.position,
+        route: [] as Position[], steps: 0 };
+    }),
+  } : fleet;
 
   const activeFleetRobot =
-    fleet.robots.find(r => r.id === selectedRobotId) ??
-    fleet.robots[0];
+    displayFleet.robots.find(r => r.id === selectedRobotId) ??
+    displayFleet.robots[0] ?? { id: '—', position: { row: 0, column: 0 },
+      pickup: { row: 0, column: 0 }, dropoff: { row: 0, column: 0 },
+      phase: 'No robot', battery: 0, steps: 0, route: [] };
 
   // Main Warehouse robot-specific colors
   const selectedRobotColor = main
     ? getRobotColor(activeFleetRobot.id)
     : DEFAULT_COLOR;
 
-  const mainDone = fleetFinished(fleet);
+  const mainDone = !live && fleetFinished(fleet);
 
   const demoTotal = demoRoute.length - 1;
   const demoDone = step >= demoTotal;
 
   const liveDone =
-    !!task &&
-    (
-      task.status === 'Completed' ||
-      task.status === 'Cancelled'
-    );
+    !!snapshot?.tasks.length && snapshot.tasks.every(t =>
+      ['Completed', 'Cancelled', 'Failed'].includes(t.status));
 
   const regularDone = live ? liveDone : demoDone;
-  const finished = main ? mainDone : regularDone;
+  const finished = live ? liveDone : main ? mainDone : regularDone;
 
   const position: Position = live
     ? (robot?.position ?? { row: 0, column: 0 })
@@ -439,11 +447,11 @@ export default function App() {
     ? (snapshot?.columns ?? 5)
     : 5;
 
-  const displayRows = main
+  const displayRows = main && !live
     ? finalWarehouseLayout.rows
     : rows;
 
-  const displayColumns = main
+  const displayColumns = main && !live
     ? finalWarehouseLayout.columns
     : columns;
 
@@ -482,174 +490,113 @@ export default function App() {
     ? (snapshot?.tick ?? 0)
     : step;
 
-  const completedCount = fleet.robots.filter(
+  const completedCount = live ? snapshot?.tasks.filter(t => t.status === 'Completed').length ?? 0 : fleet.robots.filter(
     r => r.phase === 'Completed'
   ).length;
 
-  const percent = main
-    ? Math.round(
-        completedCount /
-        Math.max(1, fleet.robots.length) * 100
-      )
-    : live
-      ? liveDone
-        ? 100
-        : Math.min(
-            95,
-            Math.round(currentTick / 6 * 100)
-          )
-      : Math.round(step / demoTotal * 100);
+  const taskCount = live ? snapshot?.tasks.length ?? 0 : fleet.robots.length;
+  const percent = live || main
+    ? Math.round(completedCount / Math.max(1, taskCount) * 100)
+    : Math.round(step / demoTotal * 100);
 
-  const status = main
-    ? mainDone
-      ? 'Completed'
-      : playing
-        ? 'Running'
-        : fleet.tick
-          ? 'Paused'
-          : 'Ready'
-    : live
-      ? (robot?.state ?? 'No robot')
-      : demoDone
-        ? 'Arrived'
-        : playing
-          ? 'Moving'
-          : step
-            ? 'Paused'
-            : 'Ready';
+  const status = live
+    ? !snapshot ? 'Not loaded' : liveDone ? 'Finished' : playing ? 'Running' : 'Paused'
+    : finished ? 'Completed' : playing ? 'Running' : (main ? fleet.tick : step) ? 'Paused' : 'Ready';
 
-  const canTick = main
-    ? !mainDone
-    : live
-      ? !!snapshot && !!robot && !liveDone && !busy
-      : !demoDone;
+  const canTick = live
+    ? !!snapshot && !!robot && !liveDone && !busy
+    : !finished;
 
   // ========================================
   // BACKEND FUNCTIONS
   // ========================================
 
-  const refreshList = useCallback(async () => {
-    setError('');
+  // All reads and writes share a synchronous guard: rapid clicks and polling
+  // cannot submit two commands using the same snapshot revision.
+  const runLive = useCallback(async (operation: () => Promise<void>, clearError = true) => {
+    if (commandInFlight.current) return;
+    commandInFlight.current = true;
     setBusy(true);
-
+    if (clearError) setError('');
     try {
-      await api.ready();
+      await operation();
       setApiState('Connected');
-
-      setWarehouses(await api.warehouses());
     } catch (e) {
-      setApiState('Unavailable');
-
-      setError(
-        e instanceof Error ? e.message : String(e)
-      );
+      setPlaying(false);
+      if (e instanceof ApiError && ['stale_revision', 'concurrent_change'].includes(e.code) && snapshot) {
+        try {
+          setSnapshot(await api.warehouse(snapshot.id));
+          setError('The warehouse changed in another session. Latest data loaded; review it before retrying.');
+        } catch {
+          setError('The warehouse changed in another session and refreshing failed. Check the connection and refresh before retrying.');
+        }
+      } else {
+        setApiState(e instanceof ApiError ? 'Connected — command rejected' : 'Unavailable');
+        setError(e instanceof Error ? e.message : String(e));
+      }
     } finally {
+      commandInFlight.current = false;
       setBusy(false);
     }
-  }, []);
+  }, [snapshot]);
 
-  const loadWarehouse = useCallback(
-    async (id: string) => {
-      setPlaying(false);
-      setError('');
+  const refreshList = useCallback(() => runLive(async () => {
+    await api.ready();
+    setWarehouses(await api.warehouses());
+    if (snapshot) setSnapshot(await api.warehouse(snapshot.id));
+  }), [runLive, snapshot]);
 
-      if (!id) {
-        setSelectedId('');
-        setSnapshot(null);
-        return;
-      }
-
-      setBusy(true);
-
-      try {
-        const result = await api.warehouse(id);
-
-        setSnapshot(result);
-        setSelectedId(id);
-      } catch (e) {
-        setError(
-          e instanceof Error ? e.message : String(e)
-        );
-      } finally {
-        setBusy(false);
-      }
-    },
-    []
-  );
-
-  const createLive = useCallback(async () => {
+  const loadWarehouse = useCallback((id: string) => {
     setPlaying(false);
-    setError('');
-    setBusy(true);
+    if (!id) { setSelectedId(''); setSnapshot(null); return; }
+    void runLive(async () => {
+      const result = await api.warehouse(id);
+      setSnapshot(result);
+      setSelectedId(id);
+      setSelectedRobotId('R' + (result.robots[0]?.id ?? 1));
+    });
+  }, [runLive]);
 
-    try {
+  const createLive = useCallback(() => {
+    setPlaying(false);
+    return runLive(async () => {
       await api.ready();
-      setApiState('Connected');
-
-      const result = await api.createDeliveryDemo();
-
+      const result = main ? await api.createMainWarehouse() : await api.createDeliveryDemo();
       setSnapshot(result);
       setSelectedId(result.id);
-
+      setSelectedRobotId('R' + (result.robots[0]?.id ?? 1));
       setWarehouses(await api.warehouses());
-    } catch (e) {
-      setApiState('Unavailable');
+    });
+  }, [main, runLive]);
 
-      setError(
-        e instanceof Error ? e.message : String(e)
-      );
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
-  // ========================================
-  // SIMULATION MOVEMENT
-  // ========================================
+  const updateLive = useCallback((command: (w: WarehouseSnapshot) => Promise<WarehouseSnapshot>) => {
+    if (!snapshot) return;
+    void runLive(async () => { setSnapshot(await command(snapshot)); });
+  }, [runLive, snapshot]);
 
   const advance = useCallback(async () => {
-    if (main) {
-      setFleet(current =>
-        advanceFleet(current, finalWarehouseLayout)
-      );
-      return;
+    if (live) {
+      if (!snapshot || busy || liveDone) return;
+      await runLive(async () => { setSnapshot(await api.tick(snapshot)); });
+    } else if (main) {
+      setFleet(current => advanceFleet(current, finalWarehouseLayout));
+    } else {
+      setStep(s => Math.min(demoTotal, s + 1));
     }
+  }, [main, live, snapshot, busy, liveDone, demoTotal, runLive]);
 
-    if (!live) {
-      setStep(s =>
-        Math.min(demoTotal, s + 1)
-      );
-      return;
-    }
-
-    if (!snapshot || busy || liveDone) return;
-
-    setBusy(true);
-    setError('');
-
-    try {
-      setSnapshot(await api.tick(snapshot));
-    } catch (e) {
-      setPlaying(false);
-
-      setError(
-        e instanceof Error ? e.message : String(e)
-      );
-    } finally {
-      setBusy(false);
-    }
-  }, [
-    main,
-    live,
-    snapshot,
-    busy,
-    liveDone,
-    demoTotal,
-  ]);
+  // Poll while paused so another browser's changes become visible too.
+  useEffect(() => {
+    if (!live || !snapshot || playing || busy) return;
+    const timer = window.setTimeout(() => {
+      void runLive(async () => { setSnapshot(await api.warehouse(snapshot.id)); }, false);
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [live, snapshot, playing, busy, runLive]);
 
   // Main Warehouse automatic simulation
   useEffect(() => {
-    if (!playing || !main || mainDone) return;
+    if (!playing || !main || live || mainDone) return;
 
     const timer = window.setInterval(() => {
       setFleet(current =>
@@ -658,7 +605,7 @@ export default function App() {
     }, 850);
 
     return () => window.clearInterval(timer);
-  }, [playing, main, mainDone]);
+  }, [playing, main, live, mainDone]);
 
   // Original A* demonstration
   useEffect(() => {
@@ -690,7 +637,6 @@ export default function App() {
   useEffect(() => {
     if (
       !playing ||
-      main ||
       !live ||
       regularDone ||
       !snapshot ||
@@ -734,7 +680,7 @@ export default function App() {
   function resetSimulation() {
     setPlaying(false);
 
-    if (main) {
+    if (main && !live) {
       setFleet(
         createInitialFleet(finalWarehouseLayout)
       );
@@ -757,10 +703,10 @@ export default function App() {
     : position;
 
   const inspectorGoal = main
-    ? robotTarget(activeFleetRobot)
+    ? (live ? (robot?.state === 'MovingToPickup' || robot?.state === 'PickingUp' ? activeFleetRobot.pickup : activeFleetRobot.dropoff) : activeFleetRobot.phase === 'ToPickup' ? activeFleetRobot.pickup : activeFleetRobot.dropoff)
     : goal;
 
-  const inspectorStatus = main
+  const inspectorStatus = live ? robot?.state ?? 'No robot' : main
     ? activeFleetRobot.phase
     : status;
 
@@ -830,8 +776,8 @@ export default function App() {
           </div>
 
           <span className="hero-badge">
-            {main
-              ? '● LOCAL MULTI-ROBOT MODE'
+            {main && !live
+              ? '● LOCAL MULTI-ROBOT DEMO'
               : live
                 ? '● LIVE API MODE'
                 : '● A* DEMO MODE'}
@@ -854,14 +800,16 @@ export default function App() {
               className={
                 mode === 'demo' ? 'active' : ''
               }
+              disabled={busy}
               onClick={() => changeMode('demo')}
             >
-              A* demo
+              Local demo
             </button>
 
             <button
               type="button"
               className={live ? 'active' : ''}
+              disabled={busy}
               onClick={() => changeMode('live')}
             >
               Live backend
@@ -870,7 +818,7 @@ export default function App() {
         </div>
 
         {/* LIVE BACKEND CONTROLS */}
-        {live && !main && (
+        {live && (
           <div className="backend-tools">
             <span>
               <strong>API:</strong> {apiState}
@@ -909,12 +857,12 @@ export default function App() {
               onClick={() => void createLive()}
               disabled={busy}
             >
-              Create live delivery demo
+              {main ? 'Create live Main Warehouse' : 'Create live delivery demo'}
             </button>
           </div>
         )}
 
-        {error && !main && (
+        {live && error && (
           <div
             className="error-banner"
             role="alert"
@@ -943,7 +891,7 @@ export default function App() {
 
             <strong>
               {main
-                ? fleet.robots.length
+                ? displayFleet.robots.length
                 : live
                   ? snapshot?.robots.length ?? 0
                   : 1}
@@ -979,14 +927,14 @@ export default function App() {
 
             <strong>
               {main
-                ? fleet.tick
+                ? displayFleet.tick
                 : live
                   ? currentTick
                   : demoTotal}
             </strong>
 
             <span className="kpi-detail">
-              {main
+              {main && !live
                 ? 'Local simulation steps'
                 : live
                   ? 'Backend simulation ticks'
@@ -1005,7 +953,7 @@ export default function App() {
 
             <span className="kpi-detail">
               {main
-                ? `${completedCount} of ${fleet.robots.length} tasks complete`
+                ? `${completedCount} of ${live ? snapshot?.tasks.length ?? 0 : fleet.robots.length} tasks complete`
                 : live
                   ? task?.status ?? 'No task'
                   : `${percent}% complete`}
@@ -1051,6 +999,7 @@ export default function App() {
                     ? 'active'
                     : ''
                 }
+                disabled={busy}
                 onClick={() => changeView('2d')}
               >
                 2D View
@@ -1063,6 +1012,7 @@ export default function App() {
                     ? 'active'
                     : ''
                 }
+                disabled={busy}
                 onClick={() => changeView('3d')}
               >
                 3D Demo
@@ -1075,6 +1025,7 @@ export default function App() {
                     ? 'active'
                     : ''
                 }
+                disabled={busy}
                 onClick={() => changeView('main')}
               >
                 Main Warehouse
@@ -1085,27 +1036,24 @@ export default function App() {
             {main ? (
               <div className="warehouse-3d-container">
                 <Warehouse3D
-                  rows={finalWarehouseLayout.rows}
-                  columns={finalWarehouseLayout.columns}
-                  robotPosition={fleet.robots[0].position}
-                  goal={finalWarehouseLayout.dropoffs[0]}
-                  shelves={finalWarehouseLayout.shelves}
-                  pickups={finalWarehouseLayout.pickups}
-                  dropoffs={finalWarehouseLayout.dropoffs}
-                  robots={fleet.robots.map(r => ({
+                  rows={displayRows}
+                  columns={displayColumns}
+                  robotPosition={activeFleetRobot.position}
+                  goal={inspectorGoal}
+                  shelves={live ? shelfPositions : finalWarehouseLayout.shelves}
+                  pickups={live ? snapshot?.cells.filter(c => c.type === 'Pickup').map(c => c.position) ?? [] : finalWarehouseLayout.pickups}
+                  dropoffs={live ? snapshot?.cells.filter(c => c.type === 'Dropoff').map(c => c.position) ?? [] : finalWarehouseLayout.dropoffs}
+                  robots={displayFleet.robots.map(r => ({
                     id: r.id,
                     position: r.position,
                     status: r.phase,
                   }))}
                   routePositions={activeFleetRobot.route}
-                  preview
+                  preview={!live}
                 />
 
                 <div className="map-footnote">
-                  Local multi-robot simulation.
-                  All three robots navigate around shelves.
-                  Select R1, R2 or R3 in the inspector.
-                  This view does not change backend data.
+                  {live ? 'Live snapshot: positions, stations and task states come from the backend. Select a robot in the inspector.' : 'Local multi-robot demo. This view does not change backend data.'}
                 </div>
               </div>
             ) : warehouseView === '3d' ? (
@@ -1117,6 +1065,9 @@ export default function App() {
                   robotPosition={position}
                   goal={goal}
                   shelves={shelfPositions}
+                  robots={live ? displayFleet.robots.map(r => ({ id: r.id, position: r.position, status: r.phase })) : undefined}
+                  pickups={live ? snapshot?.cells.filter(c => c.type === 'Pickup').map(c => c.position) : undefined}
+                  dropoffs={live ? snapshot?.cells.filter(c => c.type === 'Dropoff').map(c => c.position) : undefined}
                   routePositions={
                     live ? [] : demoRoute
                   }
@@ -1338,10 +1289,10 @@ export default function App() {
             </div>
 
             {/* COLORED ROBOT SELECTOR */}
-            {main && (
+            {(main || live) && (
               <MainFleetStatus
-                robots={fleet.robots}
-                selectedId={selectedRobotId}
+                robots={displayFleet.robots}
+                selectedId={activeFleetRobot.id}
                 onSelect={setSelectedRobotId}
               />
             )}
@@ -1383,7 +1334,7 @@ export default function App() {
                   }}
                 >
                   Robot {main
-                    ? selectedRobotId
+                    ? activeFleetRobot.id
                     : `R${live
                         ? robot?.id ?? '–'
                         : 1}`}
@@ -1441,7 +1392,7 @@ export default function App() {
                 </span>
 
                 <strong>
-                  {main
+                  {main && !live
                     ? inspectorStatus
                     : live
                       ? task?.status ?? 'No task'
@@ -1467,7 +1418,7 @@ export default function App() {
                 </strong>
               </div>
 
-              {main && (
+              {main && !live && (
                 <div>
                   <span>
                     Robot movements
@@ -1480,6 +1431,14 @@ export default function App() {
               )}
             </div>
 
+            {live && robot && (
+              <div className="detail-list" aria-label="Robot diagnostics">
+                <div><span>Waiting ticks</span><strong>{robot.waitTicks}</strong></div>
+                <div><span>Carrying item</span><strong>{robot.carryingItem ? 'Yes' : 'No'}</strong></div>
+                <div><span>Attention</span><strong>{robot.possibleDeadlock ? 'Possible deadlock' : robot.needsAttention ? 'Waiting for a route' : 'None'}</strong></div>
+              </div>
+            )}
+
             {/* PROGRESS */}
             <div className="progress-block">
               <div className="progress-label">
@@ -1487,7 +1446,7 @@ export default function App() {
                   {main
                     ? 'FLEET TASK COMPLETION'
                     : live
-                      ? 'TICK PROGRESS (ILLUSTRATIVE)'
+                      ? 'DELIVERIES COMPLETED'
                       : 'ROUTE COMPLETION'}
                 </span>
 
@@ -1522,7 +1481,7 @@ export default function App() {
 
               <div className="progress-caption">
                 {main
-                  ? `${completedCount} of ${fleet.robots.length} deliveries completed`
+                  ? `${completedCount} of ${live ? snapshot?.tasks.length ?? 0 : fleet.robots.length} deliveries completed`
                   : live
                     ? 'Task completion comes from backend status.'
                     : 'Path playback for presentation'}
@@ -1538,7 +1497,7 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={!canTick}
+                disabled={playing ? false : !canTick}
                 onClick={() =>
                   setPlaying(p => !p)
                 }
@@ -1570,25 +1529,53 @@ export default function App() {
               <button
                 type="button"
                 className="btn btn-outline"
+                disabled={busy}
                 onClick={resetSimulation}
               >
                 <Icon name="reset" />
 
-                {main || !live
-                  ? 'Reset'
-                  : 'Refresh list'}
+                {live ? 'Refresh snapshot' : 'Reset'}
               </button>
             </div>
 
             <div className="side-note">
-              {main
-                ? 'Main Warehouse uses a local three-robot simulation with basic collision prevention. Final navigation algorithms will come from the backend.'
+              {main && !live
+                ? 'Local three-robot demo with basic collision prevention. Choose Live backend to use persisted robots and backend algorithms.'
                 : live
                   ? 'Live mode calls the ASP.NET Core API and modifies persisted simulation state.'
                   : 'Demo mode uses local example data and does not change the database.'}
             </div>
           </aside>
         </div>
+
+        {live && snapshot && (
+          <section className="panel task-panel" aria-label="Delivery tasks">
+            <div className="panel-head"><div><h2>Delivery tasks</h2><p>Persisted task status and robot assignments</p></div>
+              <button disabled={busy || playing || !snapshot.tasks.some(t => t.status === 'Pending')}
+                onClick={() => updateLive(api.assignNext)}>Assign next task</button>
+            </div>
+            <form className="task-form" onSubmit={event => {
+              event.preventDefault();
+              const data = new FormData(event.currentTarget);
+              const parse = (name: string): Position => { const [row, column] = String(data.get(name)).split(',').map(Number); return { row, column }; };
+              updateLive(w => api.addTask(w, parse('pickup'), parse('dropoff'), Number(data.get('load')), Number(data.get('priority'))));
+            }}>
+              <label>Pickup<select name="pickup" required disabled={busy || playing}>{snapshot.cells.filter(c => c.type === 'Pickup').map(c => <option key={key(c.position)} value={key(c.position)}>{key(c.position)}</option>)}</select></label>
+              <label>Dropoff<select name="dropoff" required disabled={busy || playing}>{snapshot.cells.filter(c => c.type === 'Dropoff').map(c => <option key={key(c.position)} value={key(c.position)}>{key(c.position)}</option>)}</select></label>
+              <label>Load<input name="load" type="number" min="1" max="1000" defaultValue="2" required disabled={busy || playing} /></label>
+              <label>Priority<input name="priority" type="number" min="0" max="10" defaultValue="1" required disabled={busy || playing} /></label>
+              <button disabled={busy || playing}>Add delivery task</button>
+            </form>
+            <div className="task-table-scroll"><table className="task-table"><thead><tr><th>Task</th><th>Pickup → dropoff</th><th>Priority</th><th>Robot</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>{snapshot.tasks.map(t => {
+                const a = snapshot.assignments.find(x => x.taskId === t.id);
+                return <tr key={t.id}><td>{t.id.slice(0, 8)}</td><td>{key(t.pickup)} → {key(t.dropoff)}</td><td>{t.priority}</td><td>{a ? 'R' + a.robotId : 'Unassigned'}</td><td>{t.status}</td><td>
+                  {['Pending', 'Assigned'].includes(t.status) && <button disabled={busy || playing} onClick={() => updateLive(w => api.taskAction(w, t.id, 'cancel'))}>Cancel</button>}
+                  {['Assigned', 'InProgress'].includes(t.status) && <button disabled={busy || playing} onClick={() => updateLive(w => api.taskAction(w, t.id, 'fail'))}>Mark failed</button>}
+                </td></tr>;
+              })}</tbody></table></div>
+          </section>
+        )}
 
         {/* FOOTER */}
         <footer>

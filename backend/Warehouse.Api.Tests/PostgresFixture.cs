@@ -44,6 +44,7 @@ public sealed class PostgresFixture : IAsyncLifetime
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Production");
+            builder.UseSetting("Cors:AllowedOrigins:0", "https://warehouse.example");
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<DbContextOptions<WarehouseDbContext>>();

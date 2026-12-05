@@ -11,6 +11,21 @@ public sealed class DeliveryFailureHandlerTests
 {
     private readonly SimulationAdapter algorithms = new();
 
+    [Fact]
+    public void FailingBlockedTaskClearsWaitingAlertButPreservesCargo()
+    {
+        var scenario = CreateScenario();
+        scenario.Warehouse.Assign(scenario.Task.Id, scenario.Robot.Id, algorithms);
+        scenario.Warehouse.AddRobot(new Position(0, 2), 100, 5);
+        for (var i = 0; i < 5; i++) scenario.Warehouse.AdvanceTick(algorithms);
+        Assert.True(scenario.Robot.WaitTicks > 0);
+        Assert.True(scenario.Robot.CarryingItem);
+        DeliveryFailureHandler.FailTask(scenario.Warehouse, scenario.Task.Id);
+        Assert.Equal(0, scenario.Robot.WaitTicks);
+        Assert.Equal(RobotState.Idle, scenario.Robot.State);
+        Assert.True(scenario.Robot.CarryingItem);
+    }
+
     private static (
         WarehouseModel Warehouse,
         WarehouseRobot Robot,

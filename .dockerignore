@@ -1,0 +1,13 @@
+.git
+frontend
+docs
+**/bin
+**/obj
+**/node_modules
+**/TestResults
+**/test-results
+**/.env
+**/.env.*
+**/appsettings.Development.json
+**/*.log
+**/*.user
