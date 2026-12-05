@@ -341,7 +341,7 @@ function MainFleetStatus({
               }}
             >
               {robot.id}
-              {' · '}
+              {' Â· '}
               {robot.phase === 'Completed'
                 ? 'Done'
                 : robot.phase === 'ToPickup'
@@ -776,7 +776,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-content">
           <div className="branding">
-            <span className="brand-icon">▦</span>
+            <span className="brand-icon">â–¦</span>
 
             <span>
               <strong>
@@ -785,7 +785,7 @@ export default function App() {
               </strong>
 
               <small>
-                SDE MANIACS · RUNTIME TERROR
+                SDE MANIACS Â· RUNTIME TERROR
               </small>
             </span>
           </div>
@@ -815,7 +815,7 @@ export default function App() {
         <section className="hero">
           <div className="hero-content">
             <span className="hero-eyebrow">
-              FLEET CONTROL CENTER · PHASE 2
+              FLEET CONTROL CENTER Â· PHASE 2
             </span>
 
             <h1>
@@ -831,10 +831,10 @@ export default function App() {
 
           <span className="hero-badge">
             {main
-              ? '● LOCAL MULTI-ROBOT MODE'
+              ? 'â— LOCAL MULTI-ROBOT MODE'
               : live
-                ? '● LIVE API MODE'
-                : '● A* DEMO MODE'}
+                ? 'â— LIVE API MODE'
+                : 'â— A* DEMO MODE'}
           </span>
         </section>
 
@@ -960,11 +960,11 @@ export default function App() {
             </span>
 
             <strong>
-              {displayRows} × {displayColumns}
+              {displayRows} Ã— {displayColumns}
             </strong>
 
             <span className="kpi-detail">
-              Grid cells · row and column
+              Grid cells Â· row and column
             </span>
           </div>
 
@@ -1033,7 +1033,7 @@ export default function App() {
               </div>
 
               <span className="head-tag">
-                {displayRows} rows × {displayColumns} cols
+                {displayRows} rows Ã— {displayColumns} cols
               </span>
             </div>
 
@@ -1128,11 +1128,11 @@ export default function App() {
                 <div className="map-toolbar">
                   <div className="toolbar-label">
                     <span className="live-indicator" />
-                    FLOOR PLAN · LEVEL 01
+                    FLOOR PLAN Â· LEVEL 01
                   </div>
 
                   <div className="map-grid-reference">
-                    ORIGIN (0, 0) · ROW / COLUMN
+                    ORIGIN (0, 0) Â· ROW / COLUMN
                   </div>
                 </div>
 
@@ -1259,8 +1259,12 @@ export default function App() {
                                   ) : isGoal ? (
                                     <GoalIcon />
                                   ) : pickup ? (
-                                    <span className="pickup-mark">
-                                      PICKUP
+                                    <span
+                                      className="pickup-mark"
+                                      title="Pickup station"
+                                      aria-label="Pickup station"
+                                    >
+                                      P
                                     </span>
                                   ) : onRoute ? (
                                     <span className="route-marker" />
@@ -1385,7 +1389,7 @@ export default function App() {
                   Robot {main
                     ? selectedRobotId
                     : `R${live
-                        ? robot?.id ?? '–'
+                        ? robot?.id ?? 'â€“'
                         : 1}`}
                 </h3>
 
@@ -1462,7 +1466,7 @@ export default function App() {
                     : live
                       ? robot
                         ? `${robot.battery}%`
-                        : '–'
+                        : 'â€“'
                       : 'A* Pathfinding'}
                 </strong>
               </div>
@@ -1593,11 +1597,11 @@ export default function App() {
         {/* FOOTER */}
         <footer>
           <span>
-            © 2026 SDE Maniacs · Runtime Terror
+            Â© 2026 SDE Maniacs Â· Runtime Terror
           </span>
 
           <span>
-            React + TypeScript · Phase 2 / Multi-Robot Simulation
+            React + TypeScript Â· Phase 2 / Multi-Robot Simulation
           </span>
         </footer>
       </main>

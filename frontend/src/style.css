@@ -1,7 +1,7 @@
 
 /* =========================================
-   WAREHOUSE / OS — MAIN DESIGN
-   SDE MANIACS · RUNTIME TERROR
+   WAREHOUSE / OS â€” MAIN DESIGN
+   SDE MANIACS Â· RUNTIME TERROR
 ========================================= */
 
 :root {
@@ -598,13 +598,22 @@ button {
 }
 
 .pickup-mark {
-  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  max-width: 90%;
+  max-height: 90%;
+  padding: 0;
+  border: 1px solid #16a085;
+  border-radius: 6px;
+  background: #e5f7f1;
+  color: #087e6b;
+  font-size: 12px;
   font-weight: 900;
-  color: #aa2945;
-  border: 1px solid #e8abb9;
-  background: #fff4f6;
-  padding: 7px 4px;
-  border-radius: 5px;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 /* MAP LEGEND */
@@ -859,7 +868,7 @@ button {
 }
 
 /* =========================================
-   PHASE 2 — 2D / 3D VIEW SWITCH
+   PHASE 2 â€” 2D / 3D VIEW SWITCH
 ========================================= */
 
 .warehouse-view-switch {
@@ -892,7 +901,7 @@ button {
 }
 
 /* =========================================
-   PHASE 2 — INTERACTIVE 3D WAREHOUSE
+   PHASE 2 â€” INTERACTIVE 3D WAREHOUSE
 ========================================= */
 
 .warehouse-3d-container {
