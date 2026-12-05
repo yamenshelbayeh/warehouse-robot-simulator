@@ -215,6 +215,9 @@ namespace Warehouse.Api.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<int>("WaitTicks")
+                        .HasColumnType("integer");
+
                     b.HasKey("WarehouseId", "Id");
 
                     b.HasIndex("WarehouseId", "Row", "Column")
