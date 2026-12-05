@@ -12,7 +12,7 @@ flowchart TB
   SIM --> COLLISION[Collision avoidance]
 ```
 
-**Current boundary:** React draws positions; the API processes state transitions; the simulation library owns A*, task assignment and collision checking. The frontend does **not** implement those algorithms.
+**Live boundary:** React draws backend positions; the API processes state transitions; Erfan's simulation library owns A*, task assignment and collision checking. The explicitly labelled local demo has its own demonstration movement code and never writes backend state. All three live views share the same persisted snapshot; see [frontend setup](../frontend/README.md).
 
 ## User interface diagram
 

@@ -36,12 +36,43 @@ Our backend provides REST API endpoints that the frontend can use.
 | PUT | `/api/warehouses/{id}/robots/{robotId}/enabled` | Enable or disable a robot |
 | POST | `/api/warehouses/{id}/tasks` | Create a delivery task |
 | POST | `/api/warehouses/{id}/tasks/{taskId}/assign` | Assign a robot |
+| POST | `/api/warehouses/{id}/tasks/assign-next` | Assign the highest-priority eligible pending task |
 | POST | `/api/warehouses/{id}/tasks/{taskId}/cancel` | Cancel a task |
+| POST | `/api/warehouses/{id}/tasks/{taskId}/fail` | Mark an unfinished task failed; preserve carried cargo |
 | POST | `/api/warehouses/{id}/ticks` | Advance the simulation |
+| GET | `/health` | Process liveness |
+| GET | `/health/ready` | Database connectivity and migration readiness |
 
 The API uses JSON to send and receive data.
 
 Requests that change an existing warehouse include `expectedRevision`, which helps prevent conflicting updates. If the warehouse has changed, the API returns an HTTP 409 error.
+
+Every successful command returns a complete `WarehouseSnapshot`: identity, dimensions, tick, revision, cells, robots, tasks, assignments and current-tick reservations. Robots include `waitTicks`, `needsAttention` and `possibleDeadlock`. The frontend associates tasks with robots through `assignments`, not array order.
+
+### Atomic initial scenarios
+
+`POST /api/warehouses/` still accepts the original `{name, rows, columns, cells}` request. It now also accepts optional initial `robots`, `tasks` and `assignTasks`:
+
+```json
+{
+  "name": "Atomic delivery",
+  "rows": 1,
+  "columns": 5,
+  "cells": [
+    {"position": {"row": 0, "column": 1}, "type": "Pickup"},
+    {"position": {"row": 0, "column": 4}, "type": "Dropoff"}
+  ],
+  "robots": [{"position": {"row": 0, "column": 0}, "battery": 100, "capacity": 5}],
+  "tasks": [{"pickup": {"row": 0, "column": 1}, "dropoff": {"row": 0, "column": 4}, "load": 2, "priority": 1}],
+  "assignTasks": true
+}
+```
+
+All objects are validated before the single atomic save. With `assignTasks: true`, every initial task must have an eligible robot or no part of the warehouse is saved. The initial snapshot has revision 0. Existing mutation requests continue to increment the revision once per successful command. The Main Warehouse frontend submits Alhouri's layout through this same endpoint; no parallel simulation API was introduced.
+
+### Error behavior
+
+Errors use Problem Details and a `code`: malformed/missing JSON fields return 400, missing warehouse/task/robot returns 404, and invalid transitions or unavailable resources return 409. `stale_revision` and `concurrent_change` mean refresh the snapshot and ask the user to retry; never silently replay a tick. `no_eligible_task` is a business conflict, not a connection failure.
 
 ## 4. Business Rules
 
@@ -81,7 +112,7 @@ These rules help make robot assignment and movement more realistic.
 
 We use xUnit to test our backend and simulation.
 
-We successfully passed 41 tests covering pathfinding, business logic, API operations, and database functionality.
+The final integration passed 104 backend tests with disposable PostgreSQL and no skips. [The verification report](final-integration.md) records the current environment and browser checks.
 
 We also tested a complete delivery that finished in six simulation ticks.
 
@@ -90,9 +121,9 @@ We also tested a complete delivery that finished in six simulation ticks.
 Some features are still planned:
 
 - Automatic robot charging
-- Better collision avoidance
-- Deadlock detection and recovery
-- Automatic task scheduling
+- General deadlock resolution beyond the current safe-sidestep planner
+- Unattended task scheduling (the priority dispatcher is already available through `assign-next`)
+- Recovery/unloading after failed deliveries that still carry cargo
 - Real-time simulation updates
 
 The current implementation provides the foundation for adding these features later.

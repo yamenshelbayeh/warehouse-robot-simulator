@@ -37,7 +37,7 @@ The project focuses on non-trivial simulation and decision-making logic rather t
 
 ### Testing
 - xUnit for backend tests
-- Frontend testing tools to be selected during implementation
+- Playwright browser tests against the real API and PostgreSQL
 
 ## Repository Structure
 
@@ -74,15 +74,22 @@ Update statistics and robot state
 
 ## Status
 
-The backend foundation now includes an ASP.NET Core API, EF Core/Npgsql migrations,
-persisted delivery tasks and assignments, guarded task transitions, battery/capacity
-eligibility, and atomic movement ticks with cell reservations.
+The .NET 10 backend includes EF Core/Npgsql persistence, guarded task transitions,
+battery/capacity eligibility, priority dispatch, wait/deadlock diagnostics and atomic
+movement ticks with cell reservations. The Main Warehouse 12×16 visualization now
+uses real backend snapshots in Live mode, including three robots and task controls.
+The local demo and the existing 2D and 3D views remain available.
 
-- [Run the backend and its demo](docs/backend-getting-started.md)
-- [Windows 11 + VS Code: exact setup steps](docs/windows-vscode.md)
+- [Run the backend and its demo](docs/backend-setup.md)
+- [Run the frontend and live Main Warehouse](frontend/README.md)
+- [Deployment handoff: API, PostgreSQL and existing Vercel frontend](docs/deployment.md)
+- [Final integration verification and per-card checklist](docs/final-integration.md)
 - [Domain model and ER diagram](docs/backend-domain.md)
 - [Public API and simulation integration contracts](docs/backend-contracts.md)
 
-The API references Erfan's existing `Simulation` library. Its algorithms, demo and
-tests are unchanged. The current tick policy is conservative; charging, automatic
-dispatch queues and deadlock recovery remain later increments.
+The API reuses Erfan's existing `Simulation` library for A*, robot selection,
+collision checks, prioritization and safe deadlock recovery proposals. The current
+tick policy is conservative and does not guarantee progress for every grid.
+Automatic charging, unattended task dispatch and recovery of failed cargo remain
+outside this integration. Actual hosting/deployment is user-owned and is not
+claimed complete.

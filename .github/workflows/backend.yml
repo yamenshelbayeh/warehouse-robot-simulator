@@ -1,9 +1,9 @@
 name: Backend
 on:
   push:
-    paths: ["backend/**", ".github/workflows/backend.yml", "NuGet.Config", ".config/**", "*.sln"]
+    paths: ["backend/**", "frontend/**", ".github/workflows/backend.yml", "NuGet.Config", ".config/**", "*.sln", "global.json", "Dockerfile", ".dockerignore"]
   pull_request:
-    paths: ["backend/**", ".github/workflows/backend.yml", "NuGet.Config", ".config/**", "*.sln"]
+    paths: ["backend/**", "frontend/**", ".github/workflows/backend.yml", "NuGet.Config", ".config/**", "*.sln", "global.json", "Dockerfile", ".dockerignore"]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -26,8 +26,50 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "9.0.x"
+          dotnet-version: "10.0.x"
       - run: dotnet restore WarehouseRobotSimulator.sln --configfile NuGet.Config
       - run: dotnet build WarehouseRobotSimulator.sln --no-restore --configuration Release --warnaserror
       - run: dotnet test WarehouseRobotSimulator.sln --no-build --no-restore --configuration Release
       - run: dotnet run --project backend/Simulation.Demo --no-build --no-restore --configuration Release
+      - run: dotnet tool restore --configfile NuGet.Config
+      - run: dotnet ef migrations has-pending-model-changes --project backend/Warehouse.Api --configuration Release --no-build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: http://127.0.0.1:5080
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Apply migrations and start test API
+        env:
+          ConnectionStrings__Warehouse: Host=localhost;Port=5432;Database=warehouse_e2e;Username=warehouse;Password=${{ github.run_id }}-${{ github.run_attempt }}
+          Cors__AllowedOrigins__0: http://127.0.0.1:4173
+          ASPNETCORE_ENVIRONMENT: Production
+        run: |
+          dotnet run --project backend/Warehouse.Api --no-build -c Release -- --migrate
+          dotnet run --project backend/Warehouse.Api --no-build -c Release -- --urls http://127.0.0.1:5080 > api.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:5080/health/ready; then exit 0; fi
+            sleep 1
+          done
+          cat api.log
+          exit 1
+      - run: npm run test:e2e
+        working-directory: frontend
+        env:
+          WAREHOUSE_E2E_API_URL: http://127.0.0.1:5080
+      - name: Build deployment image
+        run: docker build -t warehouse-api:ci .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-results
+          path: |
+            frontend/test-results/
+            api.log
