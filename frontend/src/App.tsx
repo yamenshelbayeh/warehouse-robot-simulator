@@ -585,54 +585,51 @@ export default function App() {
     }
   }, [main, live, snapshot, busy, liveDone, demoTotal, runLive]);
 
-  // Poll while paused so another browser's changes become visible too.
-  useEffect(() => {
-    if (!live || !snapshot || playing || busy) return;
-    const timer = window.setTimeout(() => {
-      void runLive(async () => { setSnapshot(await api.warehouse(snapshot.id)); }, false);
-    }, 2500);
-    return () => window.clearTimeout(timer);
-  }, [live, snapshot, playing, busy, runLive]);
+ // Refresh silently without disabling the interface.
+const warehouseId = snapshot?.id;
 
-  // Main Warehouse automatic simulation
-  useEffect(() => {
-    if (!playing || !main || live || mainDone) return;
+useEffect(() => {
+  if (!live || !warehouseId || playing || busy) return;
 
-    const timer = window.setInterval(() => {
-      setFleet(current =>
-        advanceFleet(current, finalWarehouseLayout)
-      );
-    }, 850);
+  let cancelled = false;
+  let timer: number;
 
-    return () => window.clearInterval(timer);
-  }, [playing, main, live, mainDone]);
+  const poll = async () => {
+    try {
+      if (!commandInFlight.current) {
+        const latest = await api.warehouse(warehouseId);
 
-  // Original A* demonstration
-  useEffect(() => {
-    if (
-      !playing ||
-      main ||
-      live ||
-      demoDone
-    ) {
-      return;
+        if (!cancelled && !commandInFlight.current) {
+          setSnapshot(current =>
+            current?.id === latest.id &&
+            latest.revision > current.revision
+              ? latest
+              : current
+          );
+
+          setApiState(current =>
+            current === 'Unavailable' ? 'Connected' : current
+          );
+        }
+      }
+    } catch {
+      if (!cancelled && !commandInFlight.current) {
+        setApiState('Unavailable');
+      }
+    } finally {
+      if (!cancelled) {
+        timer = window.setTimeout(poll, 2500);
+      }
     }
+  };
 
-    const timer = window.setInterval(() => {
-      setStep(s =>
-        Math.min(demoTotal, s + 1)
-      );
-    }, 850);
+  timer = window.setTimeout(poll, 2500);
 
-    return () => window.clearInterval(timer);
-  }, [
-    playing,
-    main,
-    live,
-    demoDone,
-    demoTotal,
-  ]);
-
+  return () => {
+    cancelled = true;
+    window.clearTimeout(timer);
+  };
+}, [live, warehouseId, playing, busy]);
   // Live backend ticks
   useEffect(() => {
     if (
