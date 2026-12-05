@@ -1,45 +1,53 @@
-# Frontend prototype — Runtime Terror
+# Warehouse frontend — Runtime Terror
 
-React + TypeScript + HTML/CSS. This folder is standalone and can be merged into the main repository without changing Yamen's backend or Erfan's simulation code.
+React, TypeScript and Three.js. The 2D View, 3D Demo and Main Warehouse all support live backend snapshots. **Local demo** remains available without an API and is explicitly labelled; its movements never write to PostgreSQL.
 
-## Start
+## Local setup
+
+Start the API on port 5080 using [backend setup](../docs/backend-setup.md), then:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/. Default **A* demo** works without a backend.
+Open http://localhost:5173. Vite proxies `/api` and `/health` to the local API. Leave `VITE_API_BASE_URL` empty for this setup.
 
-## Connect to Yamen's API
+## Complete live demonstration
 
-1. Yamen must start PostgreSQL, run EF Core migrations, and start `Warehouse.Api` on http://localhost:5080 per `docs/backend-setup.md`.
-2. Open the React app → **Live backend** → **Check connection / refresh**.
-3. Choose an existing warehouse or click **Create live delivery demo**. This creates a new **1×5** warehouse with one robot and one assigned pickup/dropoff task in PostgreSQL (it is not a mock).
-4. Click **Step** or **Start**. Each movement tick calls `POST /api/warehouses/{id}/ticks` with the latest `expectedRevision`. The returned warehouse snapshot updates the UI.
-5. **Reset** in demo mode restarts the local route. Live mode has no reset API, so create a **new live delivery demo** instead.
+1. Select **Main Warehouse**, then **Live backend**.
+2. Click **Create live Main Warehouse**. The API atomically creates the 12×16 layout, 48 shelf cells, three robots and three assigned deliveries. Failed validation saves nothing.
+3. Use **Step** for one backend tick, or **Start/Pause** for serial ticks every 850 ms. Select R1/R2/R3 to inspect its actual position, state, battery, task and wait/deadlock indicators.
+4. The default scenario completes all three deliveries at tick 18. The task table and completion percentage come from persisted task states. No frontend route is invented in live mode.
+5. **Refresh snapshot** reloads persisted data; it does not reset or delete a warehouse. Reloading the page returns to local demo; choose Live backend, refresh the list and select the saved warehouse to resume it.
+6. Add tasks with existing pickup/dropoff stations, a load and a priority. **Assign next task** uses the backend priority dispatcher. Cancellation is available before pickup; marking a delivery failed preserves any carried cargo. A robot carrying failed cargo cannot accept new work.
 
-Vite proxies `/api` and `/health` to port 5080 in development, so no ASP.NET Core CORS modifications are needed. If the backend runs elsewhere, change `frontend/vite.config.ts`.
+All three views share the same live snapshot. Main Warehouse renders any selected warehouse's actual dimensions/layout; creating a Main Warehouse uses Alhouri's 12×16 layout. The existing **Create live delivery demo** in the other views creates the original 1×5 scenario.
 
-Backend snapshots use `{row, column}`, not `{row, col}`. The UI renders `CellType` values `Empty`, `Shelf`, `Pickup`, and `Dropoff`, plus robot position/state, battery and task status. Do **not** infer an A* route from a snapshot; live map displays actual positions only.
+While paused, snapshots refresh every 2.5 seconds. Commands and refreshes are serialized. A stale revision pauses playback and reloads state without replaying the rejected command. Connection failures remain visible; there is no fallback to simulated live data.
 
-## Verify
+## Hosted frontend
+
+Set public build variable `VITE_API_BASE_URL=https://your-api.example.com` in Vercel, without an `/api` suffix. Rebuild/redeploy after changing it. The API needs your exact frontend origin in `Cors__AllowedOrigins__0`. Never put passwords or API secrets in `VITE_` variables. See [deployment handoff](../docs/deployment.md).
+
+## Verification
 
 ```powershell
+npm ci
 npm run build
 ```
 
-Manual tests: sample Start/Pause/Step/Reset; in live mode connect, create demo, advance until task `Completed`, confirm battery/position/status update; try unreachable backend and confirm error displays. Local build does not prove the database/API is online.
+For browser tests, use a disposable database and running API on port 5080. Configure its CORS origin as `http://127.0.0.1:4173`, then:
 
-## Scope
+```powershell
+$env:VITE_API_BASE_URL = 'http://127.0.0.1:5080'
+$env:WAREHOUSE_E2E_API_URL = 'http://127.0.0.1:5080'
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
 
-The frontend is a first-presentation prototype, not a production system. No authentication, charging automation, 3D rendering, automatic task queue, or WebSockets yet.
+Playwright serves the production build on port 4173 and calls the real API across origins. Tests create warehouses; use only the disposable test environment. They verify full delivery playback, reload, all views, stale revision recovery, task controls, preserved cargo after failure, and visible connection errors. Screenshots/traces go to ignored `test-results/`.
 
-## Visual theme
-
-The interface uses burgundy (`#230911`) for the header, warm ivory (`#F8F3EF`) for the workspace, white cards, and crimson (`#B82542`) for primary actions. Shared color tokens live at the top of `src/style.css`, including the robot and shelf illustration colors. Green indicates completion; amber indicates a paused or waiting state.
-
-The floor plan connects the existing sample route in demo mode only. Live mode continues to render backend positions without inferring a route. Layouts adapt to mobile screens, larger grids scroll inside the map, all controls have visible keyboard focus, and reduced-motion preferences disable decorative animation. Fonts and illustrations are local; the theme adds no dependencies or third-party requests.
-
-Inter is bundled as a variable WOFF2 font under the SIL Open Font License; see `public/fonts/Inter-LICENSE.txt`.
+The original burgundy/ivory styling and controls are retained. The Three.js production bundle currently triggers Vite's advisory size warning; builds still succeed.
