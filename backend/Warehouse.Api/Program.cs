@@ -39,9 +39,25 @@ builder.Services.Configure<RouteHandlerOptions>(
 
 builder.Services.AddOpenApi();
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+{
+    if (allowedOrigins.Length > 0)
+        policy.WithOrigins(allowedOrigins).WithMethods("GET", "POST", "PUT").AllowAnyHeader();
+}));
+
 var app = builder.Build();
 
+// Explicit release command; normal startup never changes the database schema.
+if (args.Contains("--migrate"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<WarehouseDbContext>().Database.MigrateAsync();
+    return;
+}
+
 app.UseExceptionHandler();
+app.UseCors();
 
 app.Use(async (context, next) =>
 {
@@ -98,6 +114,10 @@ app.MapGet("/health/ready",
     try
     {
         _ = await db.Warehouses.AnyAsync(ct);
+
+        if ((await db.Database.GetPendingMigrationsAsync(ct)).Any())
+            return Results.Problem(statusCode: 503, title: "migrations_pending",
+                detail: "Apply EF Core migrations before serving traffic.");
 
         return Results.Ok(new { status = "ready" });
     }
