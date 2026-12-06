@@ -32,7 +32,9 @@ async function selectLive(page: Page, id: string) {
   await action(page, 'Live backend').click();
   await action(page, 'Check connection / refresh').click();
   await warehousePicker(page).selectOption(id);
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(rows(page)).toHaveCount(1);
+  await page.getByRole('tab', { name: 'Simulation' }).click();
 }
 
 test.beforeEach(async ({ request }) => {
@@ -46,7 +48,9 @@ test('live restart requires confirmation, restores starting state and keeps hist
     await action(page, 'Step').click();
     await expect.poll(async () => (await (await request.get(apiPath(start.id))).json()).tick).toBe(tick);
   }
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(rows(page).first()).toContainText('Completed');
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await expect(action(page, 'Start')).toBeDisabled();
 
   page.once('dialog', dialog => dialog.dismiss());
@@ -86,6 +90,7 @@ test('manual assignment excludes disabled robots and lets a completed robot deli
   await selectLive(page, start.id);
   await expect(action(page, 'Start')).toBeDisabled();
   await expect(page.getByText('Assign a pending delivery to a robot before starting.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   const assignToR2 = async () => {
     await action(page, 'Choose robot').click();
     const robot = page.getByRole('combobox', { name: /Robot for task/ });
@@ -104,7 +109,9 @@ test('manual assignment excludes disabled robots and lets a completed robot deli
   expect(rejected.status()).toBe(409);
   expect((await rejected.json()).code).toBe('robot_ineligible');
   await assignToR2();
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await action(page, 'Start').click();
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(rows(page).first()).toContainText('Completed', { timeout: 25000 });
 
   await page.getByLabel('Load', { exact: true }).fill('3');
@@ -118,7 +125,9 @@ test('manual assignment excludes disabled robots and lets a completed robot deli
   expect(await rows(page).first().locator('td').nth(3).textContent()).toBe('8');
 
   await assignToR2();
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await action(page, 'Start').click();
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(rows(page).filter({ hasText: 'Completed' })).toHaveCount(2, { timeout: 30000 });
   const persisted = await (await request.get(apiPath(start.id))).json();
   expect(persisted.assignments.map((entry: { robotId: number }) => entry.robotId)).toEqual([2, 2]);

@@ -13,13 +13,16 @@ test('Main Warehouse completes real deliveries and survives reload in every view
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await page.getByRole('button', { name: 'Main Warehouse', exact: true }).click();
   await expect(page.getByText('● LOCAL MULTI-ROBOT DEMO')).toBeVisible();
   await page.getByRole('button', { name: 'Step', exact: true }).click();
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await page.getByRole('button', { name: 'Live backend', exact: true }).click();
   await page.getByRole('button', { name: 'Create live Main Warehouse', exact: true }).click();
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(page.locator('.task-table tbody tr')).toHaveCount(3);
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await expect(page.locator('.kpis')).toContainText('12 × 16');
   const id = await page.getByLabel('Select warehouse').inputValue();
   let state = await (await request.get(`${apiUrl}/api/warehouses/${id}`)).json();
@@ -30,7 +33,9 @@ test('Main Warehouse completes real deliveries and survives reload in every view
   await page.getByRole('button', { name: /^R2 ·/ }).click();
   await expect(page.getByRole('heading', { name: 'Robot R2', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(page.locator('.task-table tbody tr').filter({ hasText: 'Completed' })).toHaveCount(3, { timeout: 60000 });
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeDisabled();
   state = await (await request.get(`${apiUrl}/api/warehouses/${id}`)).json();
   expect(state.tasks.every((t: { status: string }) => t.status === 'Completed')).toBeTruthy();
@@ -41,7 +46,9 @@ test('Main Warehouse completes real deliveries and survives reload in every view
   await page.getByRole('button', { name: 'Live backend', exact: true }).click();
   await page.getByRole('button', { name: 'Check connection / refresh' }).click();
   await page.getByLabel('Select warehouse').selectOption(id);
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(page.locator('.task-table tbody tr').filter({ hasText: 'Completed' })).toHaveCount(3);
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await expect(page.locator('.cell-robot')).toHaveCount(3);
   await page.getByRole('button', { name: '3D Demo', exact: true }).click();
   await expect(page.locator('canvas')).toBeVisible();
@@ -52,9 +59,12 @@ test('Main Warehouse completes real deliveries and survives reload in every view
 
 test('task controls and stale revisions recover without replaying commands', async ({ page, request }) => {
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await page.getByRole('button', { name: 'Live backend', exact: true }).click();
   await page.getByRole('button', { name: 'Create live delivery demo', exact: true }).click();
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(page.locator('.task-table tbody tr')).toHaveCount(1);
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   const id = await page.getByLabel('Select warehouse').inputValue();
   // Inject a second client's tick immediately before the browser submits its own.
   await page.route(`**/api/warehouses/${id}/ticks`, async route => {
@@ -69,6 +79,7 @@ test('task controls and stale revisions recover without replaying commands', asy
   expect(state.tick).toBe(1);
   await page.getByRole('button', { name: 'Step', exact: true }).click();
   await expect.poll(async () => (await (await request.get(`${apiUrl}/api/warehouses/${id}`)).json()).tick).toBe(2);
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await page.getByRole('button', { name: 'Mark failed', exact: true }).click();
   await expect(page.locator('.task-table')).toContainText('Failed');
   await page.getByRole('button', { name: 'Add delivery task', exact: true }).click();
@@ -84,6 +95,7 @@ test('task controls and stale revisions recover without replaying commands', asy
 
 test('API failure is visible in Main Warehouse without switching to local data', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await page.getByRole('button', { name: 'Main Warehouse', exact: true }).click();
   await page.getByRole('button', { name: 'Live backend', exact: true }).click();
   await page.route('**/health/ready', route => route.abort());
