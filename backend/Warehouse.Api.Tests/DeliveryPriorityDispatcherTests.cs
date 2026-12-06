@@ -178,6 +178,25 @@ public sealed class DeliveryPriorityDispatcherTests
     }
 
     [Fact]
+    public void DispatcherSkipsReachablePickupWhenItsDropoffIsCutOff()
+    {
+        var warehouse = WarehouseModel.Create("Disconnected dropoff", 1, 6);
+        warehouse.SetCell(new(0, 1), CellType.Pickup);
+        warehouse.SetCell(new(0, 2), CellType.Dropoff);
+        warehouse.SetCell(new(0, 3), CellType.Shelf);
+        warehouse.SetCell(new(0, 5), CellType.Dropoff);
+        var robot = warehouse.AddRobot(new(0, 0), 100, 5);
+        var blocked = warehouse.AddTask(new(0, 1), new(0, 5), 1, 10);
+        var reachable = warehouse.AddTask(new(0, 1), new(0, 2), 1, 0);
+
+        var assigned = DeliveryPriorityDispatcher.AssignNext(warehouse, algorithms);
+
+        Assert.Equal((reachable.Id, robot.Id), (assigned.TaskId, assigned.RobotId));
+        Assert.Equal(DeliveryStatus.Pending, blocked.Status);
+        Assert.Equal(DeliveryStatus.Assigned, reachable.Status);
+    }
+
+    [Fact]
     public void NoPendingTasksReturnsHelpfulError()
     {
         var warehouse = WarehouseModel.Create(

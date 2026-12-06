@@ -292,14 +292,14 @@ var assemblies = [
     "classes": [
       { "name": "Simulation.Algorithms.AStarPathfinder", "rp": "Simulation_AStarPathfinder.html", "cl": 80, "ucl": 2, "cal": 82, "tl": 139, "cb": 26, "tb": 28, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Simulation.Algorithms.CollisionAvoidance", "rp": "Simulation_CollisionAvoidance.html", "cl": 8, "ucl": 0, "cal": 8, "tl": 23, "cb": 11, "tb": 12, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Simulation.Algorithms.DeadlockDetector", "rp": "Simulation_DeadlockDetector.html", "cl": 55, "ucl": 9, "cal": 64, "tl": 108, "cb": 29, "tb": 34, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Simulation.Algorithms.DeadlockRecoveryPlanner", "rp": "Simulation_DeadlockRecoveryPlanner.html", "cl": 63, "ucl": 10, "cal": 73, "tl": 132, "cb": 20, "tb": 24, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Simulation.Algorithms.DeadlockDetector", "rp": "Simulation_DeadlockDetector.html", "cl": 64, "ucl": 0, "cal": 64, "tl": 108, "cb": 34, "tb": 34, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Simulation.Algorithms.DeadlockRecoveryPlanner", "rp": "Simulation_DeadlockRecoveryPlanner.html", "cl": 73, "ucl": 0, "cal": 73, "tl": 132, "cb": 24, "tb": 24, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Simulation.Algorithms.DeliveryTaskCandidate", "rp": "Simulation_DeliveryTaskCandidate.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 54, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Simulation.Algorithms.DeliveryTaskScheduler", "rp": "Simulation_DeliveryTaskScheduler.html", "cl": 26, "ucl": 0, "cal": 26, "tl": 54, "cb": 12, "tb": 12, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Simulation.Algorithms.RecoveryMove", "rp": "Simulation_RecoveryMove.html", "cl": 4, "ucl": 0, "cal": 4, "tl": 132, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Simulation.Algorithms.RobotWaitingDependency", "rp": "Simulation_RobotWaitingDependency.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 108, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Simulation.Algorithms.RobotWaitTracker", "rp": "Simulation_RobotWaitTracker.html", "cl": 48, "ucl": 14, "cal": 62, "tl": 113, "cb": 13, "tb": 18, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Simulation.Algorithms.TaskAssigner", "rp": "Simulation_TaskAssigner.html", "cl": 22, "ucl": 1, "cal": 23, "tl": 42, "cb": 8, "tb": 8, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Simulation.Algorithms.RobotWaitTracker", "rp": "Simulation_RobotWaitTracker.html", "cl": 62, "ucl": 0, "cal": 62, "tl": 113, "cb": 18, "tb": 18, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Simulation.Algorithms.TaskAssigner", "rp": "Simulation_TaskAssigner.html", "cl": 23, "ucl": 0, "cal": 23, "tl": 42, "cb": 8, "tb": 8, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Simulation.Models.Robot", "rp": "Simulation_Robot.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 14, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Simulation.Models.SampleWarehouse", "rp": "Simulation_SampleWarehouse.html", "cl": 10, "ucl": 0, "cal": 10, "tl": 19, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Simulation.Models.WarehouseGrid", "rp": "Simulation_WarehouseGrid.html", "cl": 14, "ucl": 0, "cal": 14, "tl": 25, "cb": 8, "tb": 8, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -307,10 +307,10 @@ var assemblies = [
   {
     "name": "Warehouse.Api",
     "classes": [
-      { "name": "Microsoft.AspNetCore.OpenApi.Generated", "rp": "Warehouse.Api_Generated.html", "cl": 4, "ucl": 377, "cal": 381, "tl": 606, "cb": 0, "tb": 206, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Program", "rp": "Warehouse.Api_Program.html", "cl": 251, "ucl": 20, "cal": 271, "tl": 325, "cb": 21, "tb": 26, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Microsoft.AspNetCore.OpenApi.Generated", "rp": "Warehouse.Api_Generated.html", "cl": 138, "ucl": 243, "cal": 381, "tl": 606, "cb": 61, "tb": 206, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Program", "rp": "Warehouse.Api_Program.html", "cl": 266, "ucl": 5, "cal": 271, "tl": 325, "cb": 23, "tb": 26, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "System.Runtime.CompilerServices", "rp": "Warehouse.Api_CompilerServices.html", "cl": 0, "ucl": 3, "cal": 3, "tl": 23, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Warehouse.Api.Application.WarehouseService", "rp": "Warehouse.Api_WarehouseService.html", "cl": 47, "ucl": 0, "cal": 47, "tl": 71, "cb": 18, "tb": 22, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Warehouse.Api.Application.WarehouseService", "rp": "Warehouse.Api_WarehouseService.html", "cl": 47, "ucl": 0, "cal": 47, "tl": 71, "cb": 21, "tb": 22, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Contracts.AddRobotRequest", "rp": "Warehouse.Api_AddRobotRequest.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Contracts.AddTaskRequest", "rp": "Warehouse.Api_AddTaskRequest.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Contracts.AssignmentView", "rp": "Warehouse.Api_AssignmentView.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 136, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -323,8 +323,8 @@ var assemblies = [
       { "name": "Warehouse.Api.Contracts.ReservationView", "rp": "Warehouse.Api_ReservationView.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 136, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Contracts.RevisionRequest", "rp": "Warehouse.Api_RevisionRequest.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Contracts.RobotView", "rp": "Warehouse.Api_RobotView.html", "cl": 11, "ucl": 0, "cal": 11, "tl": 136, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Warehouse.Api.Contracts.SetCellRequest", "rp": "Warehouse.Api_SetCellRequest.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Warehouse.Api.Contracts.SetRobotEnabledRequest", "rp": "Warehouse.Api_SetRobotEnabledRequest.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Warehouse.Api.Contracts.SetCellRequest", "rp": "Warehouse.Api_SetCellRequest.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Warehouse.Api.Contracts.SetRobotEnabledRequest", "rp": "Warehouse.Api_SetRobotEnabledRequest.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Contracts.TaskView", "rp": "Warehouse.Api_TaskView.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 136, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Contracts.WarehouseSnapshot", "rp": "Warehouse.Api_WarehouseSnapshot.html", "cl": 82, "ucl": 0, "cal": 82, "tl": 136, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Domain.CellReservation", "rp": "Warehouse.Api_CellReservation.html", "cl": 20, "ucl": 0, "cal": 20, "tl": 186, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -335,13 +335,13 @@ var assemblies = [
       { "name": "Warehouse.Api.Domain.Position", "rp": "Warehouse.Api_Position.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 186, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Domain.RuleViolation", "rp": "Warehouse.Api_RuleViolation.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 186, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Domain.TaskAssignment", "rp": "Warehouse.Api_TaskAssignment.html", "cl": 17, "ucl": 0, "cal": 17, "tl": 186, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Warehouse.Api.Domain.Warehouse", "rp": "Warehouse.Api_Warehouse.html", "cl": 386, "ucl": 7, "cal": 393, "tl": 557, "cb": 126, "tb": 145, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Warehouse.Api.Domain.Warehouse", "rp": "Warehouse.Api_Warehouse.html", "cl": 393, "ucl": 0, "cal": 393, "tl": 557, "cb": 142, "tb": 145, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Domain.WarehouseRobot", "rp": "Warehouse.Api_WarehouseRobot.html", "cl": 24, "ucl": 0, "cal": 24, "tl": 186, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Warehouse.Api.Integration.DeliveryPriorityDispatcher", "rp": "Warehouse.Api_DeliveryPriorityDispatcher.html", "cl": 77, "ucl": 4, "cal": 81, "tl": 123, "cb": 24, "tb": 26, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Warehouse.Api.Integration.DeliveryPriorityDispatcher", "rp": "Warehouse.Api_DeliveryPriorityDispatcher.html", "cl": 81, "ucl": 0, "cal": 81, "tl": 123, "cb": 26, "tb": 26, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Integration.RobotBlockageAnalyzer", "rp": "Warehouse.Api_RobotBlockageAnalyzer.html", "cl": 71, "ucl": 4, "cal": 75, "tl": 116, "cb": 20, "tb": 24, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Integration.SimulationAdapter", "rp": "Warehouse.Api_SimulationAdapter.html", "cl": 88, "ucl": 4, "cal": 92, "tl": 154, "cb": 19, "tb": 22, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Warehouse.Api.Persistence.Migrations.AddRobotWaitTicks", "rp": "Warehouse.Api_AddRobotWaitTicks.html", "cl": 312, "ucl": 5, "cal": 317, "tl": 369, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Warehouse.Api.Persistence.Migrations.InitialWarehouse", "rp": "Warehouse.Api_InitialWarehouse.html", "cl": 519, "ucl": 14, "cal": 533, "tl": 605, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Warehouse.Api.Persistence.Migrations.AddRobotWaitTicks", "rp": "Warehouse.Api_AddRobotWaitTicks.html", "cl": 317, "ucl": 0, "cal": 317, "tl": 369, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Warehouse.Api.Persistence.Migrations.InitialWarehouse", "rp": "Warehouse.Api_InitialWarehouse.html", "cl": 533, "ucl": 0, "cal": 533, "tl": 605, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Persistence.Migrations.WarehouseDbContextModelSnapshot", "rp": "Warehouse.Api_WarehouseDbContextModelSnapshot.html", "cl": 304, "ucl": 0, "cal": 304, "tl": 337, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Warehouse.Api.Persistence.WarehouseDbContext", "rp": "Warehouse.Api_WarehouseDbContext.html", "cl": 55, "ucl": 0, "cal": 55, "tl": 70, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
@@ -360,32 +360,14 @@ var riskHotspots = [
   {
     "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "TransformAsync(Microsoft.OpenApi.OpenApiOperation,Microsoft.AspNetCore.OpenApi.OpenApiOperationTransformerContext,System.Threading.CancellationToken)", "methodShortName": "TransformAsync(...)", "fileIndex": 0, "line": 345,
     "metrics": [
-      { "value": 8930, "exceeded": true },
+      { "value": 6013, "exceeded": true },
       { "value": 94, "exceeded": true },
     ]},
   {
     "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "TransformAsync(Microsoft.OpenApi.OpenApiSchema,Microsoft.AspNetCore.OpenApi.OpenApiSchemaTransformerContext,System.Threading.CancellationToken)", "methodShortName": "TransformAsync(...)", "fileIndex": 0, "line": 511,
     "metrics": [
-      { "value": 1190, "exceeded": true },
+      { "value": 686, "exceeded": true },
       { "value": 34, "exceeded": true },
-    ]},
-  {
-    "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "GetTypeDocId(System.Type,System.Boolean,System.Boolean)", "methodShortName": "GetTypeDocId(...)", "fileIndex": 0, "line": 238,
-    "metrics": [
-      { "value": 812, "exceeded": true },
-      { "value": 28, "exceeded": true },
-    ]},
-  {
-    "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "CreateDocumentationId(System.Reflection.MethodInfo)", "methodShortName": "CreateDocumentationId(...)", "fileIndex": 0, "line": 168,
-    "metrics": [
-      { "value": 342, "exceeded": true },
-      { "value": 18, "exceeded": true },
-    ]},
-  {
-    "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "CreateDocumentationId(System.Reflection.PropertyInfo)", "methodShortName": "CreateDocumentationId(...)", "fileIndex": 0, "line": 100,
-    "metrics": [
-      { "value": 110, "exceeded": true },
-      { "value": 10, "exceeded": false },
     ]},
   {
     "assembly": "Warehouse.Api", "class": "Warehouse.Api.Domain.Warehouse", "reportPath": "Warehouse.Api_Warehouse.html", "methodName": "AdvanceTick(Warehouse.Api.Domain.ISimulationAlgorithms)", "methodShortName": "AdvanceTick(...)", "fileIndex": 0, "line": 289,
@@ -394,21 +376,21 @@ var riskHotspots = [
       { "value": 63, "exceeded": true },
     ]},
   {
-    "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "NormalizeDocId(System.String)", "methodShortName": "NormalizeDocId(...)", "fileIndex": 0, "line": 320,
-    "metrics": [
-      { "value": 42, "exceeded": true },
-      { "value": 6, "exceeded": false },
-    ]},
-  {
     "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "UnwrapOpenApiParameter(Microsoft.OpenApi.IOpenApiParameter)", "methodShortName": "UnwrapOpenApiParameter(...)", "fileIndex": 0, "line": 484,
     "metrics": [
       { "value": 42, "exceeded": true },
       { "value": 6, "exceeded": false },
     ]},
   {
-    "assembly": "Simulation", "class": "Simulation.Algorithms.DeadlockDetector", "reportPath": "Simulation_DeadlockDetector.html", "methodName": "FindCycleCandidates(System.Collections.Generic.IEnumerable\u00601\u003CSimulation.Algorithms.RobotWaitingDependency\u003E,System.Int32)", "methodShortName": "FindCycleCandidates(...)", "fileIndex": 0, "line": 18,
+    "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "GetTypeDocId(System.Type,System.Boolean,System.Boolean)", "methodShortName": "GetTypeDocId(...)", "fileIndex": 0, "line": 238,
     "metrics": [
       { "value": 37, "exceeded": true },
+      { "value": 28, "exceeded": true },
+    ]},
+  {
+    "assembly": "Simulation", "class": "Simulation.Algorithms.DeadlockDetector", "reportPath": "Simulation_DeadlockDetector.html", "methodName": "FindCycleCandidates(System.Collections.Generic.IEnumerable\u00601\u003CSimulation.Algorithms.RobotWaitingDependency\u003E,System.Int32)", "methodShortName": "FindCycleCandidates(...)", "fileIndex": 0, "line": 18,
+    "metrics": [
+      { "value": 34, "exceeded": true },
       { "value": 34, "exceeded": true },
     ]},
   {
@@ -432,7 +414,7 @@ var riskHotspots = [
   {
     "assembly": "Simulation", "class": "Simulation.Algorithms.DeadlockRecoveryPlanner", "reportPath": "Simulation_DeadlockRecoveryPlanner.html", "methodName": "FindSafeSidestep(Simulation.Models.WarehouseGrid,System.Collections.Generic.IReadOnlyDictionary\u00602\u003CSystem.Int32,System.ValueTuple\u00602\u003CSystem.Int32,System.Int32\u003E\u003E,System.Collections.Generic.IEnumerable\u00601\u003CSystem.Int32\u003E,System.Collections.Generic.IEnumerable\u00601\u003CSystem.ValueTuple\u00602\u003CSystem.Int32,System.Int32\u003E\u003E)", "methodShortName": "FindSafeSidestep(...)", "fileIndex": 0, "line": 31,
     "metrics": [
-      { "value": 26, "exceeded": false },
+      { "value": 24, "exceeded": false },
       { "value": 24, "exceeded": true },
     ]},
   {
@@ -440,6 +422,12 @@ var riskHotspots = [
     "metrics": [
       { "value": 24, "exceeded": false },
       { "value": 24, "exceeded": true },
+    ]},
+  {
+    "assembly": "Warehouse.Api", "class": "Microsoft.AspNetCore.OpenApi.Generated", "reportPath": "Warehouse.Api_Generated.html", "methodName": "CreateDocumentationId(System.Reflection.MethodInfo)", "methodShortName": "CreateDocumentationId(...)", "fileIndex": 0, "line": 168,
+    "metrics": [
+      { "value": 21, "exceeded": false },
+      { "value": 18, "exceeded": true },
     ]},
   {
     "assembly": "Warehouse.Api", "class": "Warehouse.Api.Domain.Warehouse", "reportPath": "Warehouse.Api_Warehouse.html", "methodName": "Assign(System.Guid,System.Nullable\u00601\u003CSystem.Int32\u003E,Warehouse.Api.Domain.ISimulationAlgorithms)", "methodShortName": "Assign(...)", "fileIndex": 0, "line": 192,
