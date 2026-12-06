@@ -15,7 +15,7 @@ namespace Warehouse.Api.Tests;
 public sealed class MigrationUpgradeTests
 {
     [PostgresFact]
-    public async Task DisposableDatabaseCanRollBackAndReapplyBothMigrations()
+    public async Task DisposableDatabaseCanRollBackAndReapplyAllMigrations()
     {
         const string initialMigration = "20261020140044_InitialWarehouse";
         var settings = new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("WAREHOUSE_TEST_POSTGRES"))
@@ -73,8 +73,14 @@ public sealed class MigrationUpgradeTests
         {
             await db.GetService<IMigrator>().MigrateAsync("20261020140044_InitialWarehouse");
             var warehouse = WarehouseModel.Create("Existing warehouse", 1, 2);
-            db.Warehouses.Add(warehouse);
-            await db.SaveChangesAsync();
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO "Warehouses" ("Id", "Name", "Rows", "Columns", "Tick", "Revision")
+                VALUES ({warehouse.Id}, {warehouse.Name}, 1, 2, 0, 0)
+                """);
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO "GridCell" ("WarehouseId", "Row", "Column", "Type")
+                VALUES ({warehouse.Id}, 0, 0, 'Empty'), ({warehouse.Id}, 0, 1, 'Empty')
+                """);
             await db.Database.ExecuteSqlInterpolatedAsync($"""
                 INSERT INTO "WarehouseRobot" ("WarehouseId", "Id", "Row", "Column", "State", "Battery", "Capacity", "Enabled", "CarryingItem")
                 VALUES ({warehouse.Id}, 1, 0, 0, 'Idle', 87, 5, TRUE, FALSE)

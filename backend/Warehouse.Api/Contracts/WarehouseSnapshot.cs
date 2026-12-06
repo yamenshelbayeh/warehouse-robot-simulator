@@ -56,10 +56,11 @@ public sealed record WarehouseSnapshot(
     IReadOnlyList<RobotView> Robots,
     IReadOnlyList<TaskView> Tasks,
     IReadOnlyList<AssignmentView> Assignments,
-    IReadOnlyList<ReservationView> Reservations)
+    IReadOnlyList<ReservationView> Reservations,
+    bool CanRestart = false)
 {
     public static WarehouseSnapshot From(
-        WarehouseModel warehouse)
+        WarehouseModel warehouse, bool canRestart = false)
     {
         var possibleDeadlocks =
             RobotBlockageAnalyzer.FindPossibleDeadlocks(
@@ -129,7 +130,8 @@ public sealed record WarehouseSnapshot(
                     r.RobotId,
                     new Position(r.FromRow, r.FromColumn),
                     new Position(r.Row, r.Column)))
-                .ToArray());
+                .ToArray(),
+            canRestart);
     }
 }
 

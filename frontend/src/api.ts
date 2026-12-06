@@ -10,6 +10,7 @@ export type WarehouseSnapshot = {
   cells: CellView[]; robots: RobotView[]; tasks: TaskView[];
   assignments: { id: string; taskId: string; robotId: number; assignedAtTick: number; endedAtTick: number | null; active: boolean }[];
   reservations: { tick: number; robotId: number; from: Position; to: Position }[];
+  canRestart: boolean;
 };
 export type WarehouseSummary = Pick<WarehouseSnapshot, 'id'|'name'|'rows'|'columns'|'tick'|'revision'>;
 
@@ -24,6 +25,7 @@ export class ApiError extends Error {
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const result = await fetch(`${apiBaseUrl}${path}`, {
     method,
+    cache: 'no-store',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
@@ -39,6 +41,12 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 }
 export const api = {
   ready: () => request<{status: string}>('/health/ready'),
+  assignmentOptions: (id: string, taskId: string) =>
+    request<{ revision: number; eligibleRobotIds: number[] }>(`/api/warehouses/${id}/tasks/${taskId}/eligible-robots`),
+  assign: (w: WarehouseSnapshot, taskId: string, robotId: number) =>
+    request<WarehouseSnapshot>(`/api/warehouses/${w.id}/tasks/${taskId}/assign`, 'POST', { expectedRevision: w.revision, robotId }),
+  restart: (w: WarehouseSnapshot) =>
+    request<WarehouseSnapshot>(`/api/warehouses/${w.id}/restart`, 'POST', { expectedRevision: w.revision }),
   warehouses: () => request<WarehouseSummary[]>('/api/warehouses/'),
   warehouse: (id: string) => request<WarehouseSnapshot>(`/api/warehouses/${id}`),
   tick: (w: WarehouseSnapshot) => request<WarehouseSnapshot>(`/api/warehouses/${w.id}/ticks`, 'POST', { expectedRevision: w.revision }),
@@ -61,26 +69,14 @@ export const api = {
     })),
     assignTasks: true,
   }),
-  async createDeliveryDemo(): Promise<WarehouseSnapshot> {
-    // Same 1x5 delivery sequence as backend/demo-api.ps1, but without advancing ticks.
-    let w = await request<WarehouseSnapshot>('/api/warehouses/', 'POST', {
-      name: `Frontend demo ${new Date().toLocaleString()}`, rows: 1, columns: 5,
-      cells: [
-        { position: { row: 0, column: 1 }, type: 'Pickup' },
-        { position: { row: 0, column: 4 }, type: 'Dropoff' },
-      ],
-    });
-    w = await request<WarehouseSnapshot>(`/api/warehouses/${w.id}/robots`, 'POST', {
-      expectedRevision: w.revision, position: { row: 0, column: 0 }, battery: 100, capacity: 5,
-    });
-    w = await request<WarehouseSnapshot>(`/api/warehouses/${w.id}/tasks`, 'POST', {
-      expectedRevision: w.revision, pickup: { row: 0, column: 1 },
-      dropoff: { row: 0, column: 4 }, load: 2, priority: 1,
-    });
-    const task = w.tasks[0];
-    if (!task) throw new Error('The API returned a warehouse without its new task.');
-    return request<WarehouseSnapshot>(`/api/warehouses/${w.id}/tasks/${task.id}/assign`, 'POST', {
-      expectedRevision: w.revision,
-    });
-  },
+  createDeliveryDemo: () => request<WarehouseSnapshot>('/api/warehouses/', 'POST', {
+    name: `Frontend demo ${new Date().toLocaleString()}`, rows: 1, columns: 5,
+    cells: [
+      { position: { row: 0, column: 1 }, type: 'Pickup' },
+      { position: { row: 0, column: 4 }, type: 'Dropoff' },
+    ],
+    robots: [{ position: { row: 0, column: 0 }, battery: 100, capacity: 5 }],
+    tasks: [{ pickup: { row: 0, column: 1 }, dropoff: { row: 0, column: 4 }, load: 2, priority: 1 }],
+    assignTasks: true,
+  }),
 };

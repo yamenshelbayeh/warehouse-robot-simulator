@@ -243,6 +243,17 @@ api.MapPost("/{id:guid}/tasks/{taskId:guid}/assign",
                 algorithms),
             ct));
 
+api.MapGet("/{id:guid}/tasks/{taskId:guid}/eligible-robots",
+    (Guid id, Guid taskId, WarehouseService service, CancellationToken ct) =>
+        service.GetAssignmentOptionsAsync(id, taskId, ct));
+
+api.MapPost("/{id:guid}/restart",
+    async (Guid id, RevisionRequest request, WarehouseService service, CancellationToken ct) =>
+    {
+        var copy = await service.RestartAsync(id, request.ExpectedRevision, ct);
+        return Results.Created($"/api/warehouses/{copy.Id}", copy);
+    });
+
 api.MapPost("/{id:guid}/tasks/assign-next",
     (Guid id,
      RevisionRequest request,
@@ -296,7 +307,7 @@ api.MapPost("/{id:guid}/ticks",
             id,
             request.ExpectedRevision,
             w => w.AdvanceTick(algorithms),
-            ct));
+            ct, advancing: true));
 
 app.Run();
 
