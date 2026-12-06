@@ -322,11 +322,15 @@ function WarehouseScene({ rows, columns, shelves, route, robots, pickups, dropof
   const size = useThree(state => state.size);
   const camera = useThree(state => state.camera) as OrthographicCamera;
   const extent = Math.max(rows, columns, 4);
+  const previousFit = useRef<number | undefined>(undefined);
   const zoom = Math.min(size.width / (columns * .83 + rows * .56 + 1.6),
     size.height / (columns * .36 + rows * .53 + 2.4)) * .9;
+  const zoomLimitBase = zoom > 0 ? zoom : previousFit.current ?? 1;
 
   useLayoutEffect(() => {
-    camera.zoom = zoom;
+    if (zoom <= 0 || zoom === previousFit.current) return;
+    camera.zoom = previousFit.current ? camera.zoom * zoom / previousFit.current : zoom;
+    previousFit.current = zoom;
     camera.updateProjectionMatrix();
   }, [camera, zoom]);
 
@@ -345,7 +349,7 @@ function WarehouseScene({ rows, columns, shelves, route, robots, pickups, dropof
     {robots.map(robot => <MovingRobot key={robot.id} robot={robot} target={toWorld(robot.position, rows, columns)}
       register={(id, group) => { if (group) groups.set(id, group); else groups.delete(id); }} />)}
     <OrbitControls makeDefault enableDamping dampingFactor={.09} screenSpacePanning
-      target={[0, .18, 0]} minZoom={zoom * .5} maxZoom={zoom * 4}
+      target={[0, .18, 0]} minZoom={zoomLimitBase * .5} maxZoom={zoomLimitBase * 4}
       minPolarAngle={.14} maxPolarAngle={1.42} />
     <LabelProjection key={`${rows}/${columns}`} groups={groups} labels={labels} racks={rackPositions} />
   </>;

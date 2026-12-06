@@ -8,6 +8,7 @@ import {
 } from './api';
 import Warehouse3D from './components/warehouse/Warehouse3D';
 import ManualAssignment from './components/ManualAssignment';
+import WorkspaceTabs, { type Workspace } from './components/WorkspaceTabs';
 import { getRobotColor } from './palette';
 import { finalWarehouseLayout } from './data/warehouseLayout';
 import {
@@ -263,6 +264,7 @@ function MainFleetStatus({
 
 export default function App() {
   const [mode, setMode] = useState<Mode>('demo');
+  const [workspace, setWorkspace] = useState<Workspace>('overview');
 
   const [warehouseView, setWarehouseView] =
     useState<ViewMode>('2d');
@@ -594,6 +596,7 @@ useEffect(() => {
     setNotice('');
     setManualTaskId('');
     setMode(next);
+    if (next === 'demo') setWorkspace(current => current === 'deliveries' ? 'simulation' : current);
   }
 
   function resetSimulation() {
@@ -652,6 +655,10 @@ useEffect(() => {
     ? activeFleetRobot.phase
     : status;
 
+  const overviewRobots = live || main ? displayFleet.robots
+    : [{ id: 'R1', phase: status, position, battery: null }];
+  const deliveries = snapshot?.tasks ?? [];
+
   // ========================================
   // APPLICATION INTERFACE
   // ========================================
@@ -660,17 +667,13 @@ useEffect(() => {
     <div className="app">
       <header className="topbar">
         <div className="topbar-content">
-          <a className="branding" href="#overview" aria-label="Warehouse/OS overview">
+          <button type="button" className="branding" onClick={() => setWorkspace('overview')} aria-label="Warehouse/OS overview">
             <span className="brand-icon"><Icon name="grid" /></span>
             <strong>Warehouse<span className="red">/OS</span></strong>
-          </a>
-          <nav className="product-nav" aria-label="Workspace">
-            <a href="#overview" className="nav-current">Overview</a>
-            <a href="#warehouse-map">Warehouse</a>
-            <a href="#fleet">Fleet</a>
-            {live && snapshot && <a href="#deliveries">Deliveries</a>}
-          </nav>
-          <span className="workspace-tag"><span className="online-dot" />{live ? 'Live session' : 'Local session'}</span>
+          </button>
+          <span className="workspace-tag"><span className="online-dot" data-connection={live ? apiState : 'Local'} />
+            {live ? apiState : 'Local session'}
+          </span>
         </div>
       </header>
 
@@ -684,15 +687,25 @@ useEffect(() => {
           <div className="session-controls">
             <div className="mode-switch" role="group" aria-label="Data source">
               <button type="button" className={mode === 'demo' ? 'active' : ''} disabled={busy}
-                aria-pressed={!live} onClick={() => changeMode('demo')}>Local demo</button>
+                aria-label="Local demo" aria-describedby="local-mode-detail"
+                aria-pressed={!live} onClick={() => changeMode('demo')}>
+                <span className="mode-icon"><Icon name="grid" /></span>
+                <span><strong>Local demo</strong><small id="local-mode-detail">Explore the simulation</small></span>
+              </button>
               <button type="button" className={live ? 'active' : ''} disabled={busy}
-                aria-pressed={live} onClick={() => changeMode('live')}>Live backend</button>
+                aria-label="Live backend" aria-describedby="live-mode-detail"
+                aria-pressed={live} onClick={() => changeMode('live')}>
+                <span className="mode-icon"><Icon name="pulse" /></span>
+                <span><strong>Live backend</strong><small id="live-mode-detail">Connected operations</small></span>
+                <span className="online-dot" data-connection={live ? apiState : 'Not connected'} aria-hidden="true" />
+              </button>
             </div>
             <span className="mode-caption">
               {main && !live ? '● LOCAL MULTI-ROBOT DEMO' : live ? '● LIVE API MODE' : '● A* DEMO MODE'}
             </span>
           </div>
         </section>
+        <WorkspaceTabs live={live} active={workspace} onChange={setWorkspace} />
         {/* LIVE BACKEND CONTROLS */}
         {live && (
           <div className="backend-tools">
@@ -752,7 +765,8 @@ useEffect(() => {
           {refreshing ? 'Refreshing snapshot…' : notice}
         </div>}
         <section
-          className="kpis"
+          className={`kpis ${workspace === 'simulation' ? 'kpis-compact' : ''}`}
+          hidden={workspace === 'deliveries'}
           aria-label="Simulation metrics"
         >
           <div className="kpi">
@@ -836,8 +850,46 @@ useEffect(() => {
           </div>
         </section>
 
-        {/* MAIN DASHBOARD */}
-        <div className="dashboard">
+        <section id="workspace-overview" role="tabpanel" aria-labelledby="tab-overview"
+          hidden={workspace !== 'overview'} tabIndex={0} className="overview-workspace">
+          <section className="panel overview-fleet" aria-label="Fleet summary">
+            <div className="panel-head">
+              <div><h2>Fleet summary</h2><p>{live ? snapshot?.name ?? 'No live warehouse selected' : main ? 'Main warehouse demo' : 'A* route demo'}</p></div>
+              <span className="head-tag">{overviewRobots.length} {overviewRobots.length === 1 ? 'robot' : 'robots'}</span>
+            </div>
+            {overviewRobots.length ? <ul className="fleet-summary">
+              {overviewRobots.map(unit => (
+                <li key={unit.id}>
+                  <span className="overview-unit"><RobotIcon color={getRobotColor(unit.id)} /></span>
+                  <div><strong>Robot {unit.id}</strong><small>Row {unit.position.row}, Col {unit.position.column}</small></div>
+                  <span className="status-chip">{robotPhaseLabel(unit.phase)}</span>
+                  <span className="overview-battery">{unit.battery === null ? 'Battery not modeled' : <>{unit.battery}% battery</>}</span>
+                </li>
+              ))}
+            </ul> : <p className="overview-empty">Select or create a warehouse to see its robots.</p>}
+          </section>
+          <section className="panel overview-progress">
+            <div className="panel-head"><div><h2>Simulation progress</h2><p>{live || main ? `Tick ${live ? currentTick : fleet.tick}` : `Step ${step} of ${demoTotal}`}</p></div></div>
+            <div className="progress-block">
+              <div className="progress-label"><span>{live || main ? 'Deliveries complete' : 'Route complete'}</span><strong>{percent}%</strong></div>
+              <progress max={100} value={percent} aria-label="Overview completion" />
+            </div>
+            {(main || (live && snapshot)) && <dl className="overview-counts">
+              <div><dt>Completed</dt><dd>{completedCount} / {taskCount}</dd></div>
+              {live && <><div><dt>Active</dt><dd>{snapshot?.assignments.filter(item => item.active).length ?? 0}</dd></div>
+                <div><dt>Pending</dt><dd>{deliveries.filter(item => item.status === 'Pending').length}</dd></div></>}
+            </dl>}
+            {live && <p className="overview-connection">Backend: <strong>{apiState}</strong></p>}
+            <button type="button" className="btn btn-primary overview-action" onClick={() => {
+              setWorkspace('simulation');
+              document.getElementById('tab-simulation')?.focus();
+            }}>Open simulation <span aria-hidden="true">→</span></button>
+          </section>
+        </section>
+
+        {/* Keep the canvas and inspector mounted so workspace changes preserve the camera. */}
+        <div className="dashboard" id="workspace-simulation" role="tabpanel"
+          aria-labelledby="tab-simulation" hidden={workspace !== 'simulation'} tabIndex={0}>
           <section className="panel warehouse-panel" id="warehouse-map">
             <div className="panel-head">
               <div>
@@ -1442,7 +1494,9 @@ useEffect(() => {
           </aside>
         </div>
 
-        {live && snapshot && (
+        {live && <div id="workspace-deliveries" role="tabpanel" aria-labelledby="tab-deliveries"
+          hidden={workspace !== 'deliveries'} tabIndex={0}>
+        {snapshot ? (
           <section className="panel task-panel" id="deliveries" aria-label="Delivery tasks">
             <div className="panel-head"><div><h2>Delivery tasks</h2><p>Persisted task status and robot assignments</p></div>
               <button disabled={!!assignmentBlocked} aria-describedby={assignmentBlocked ? 'assignment-help' : undefined}
@@ -1495,7 +1549,12 @@ useEffect(() => {
                 </td></tr>;
               })}</tbody></table></div>
           </section>
-        )}
+        ) : <section className="panel deliveries-empty" aria-label="Delivery tasks">
+          <span className="mode-icon"><Icon name="grid" /></span>
+          <h2>No warehouse selected</h2>
+          <p>Use the warehouse selector above, or create a live demo to add and assign deliveries.</p>
+        </section>}
+        </div>}
 
         {/* FOOTER */}
         <footer>

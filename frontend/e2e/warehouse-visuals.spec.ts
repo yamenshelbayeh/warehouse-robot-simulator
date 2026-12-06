@@ -30,6 +30,7 @@ async function expectReadableFleet(page: Page) {
 test('fleet callouts stay in the local scene through movement, orbit, zoom and mobile layout', async ({ page }, testInfo) => {
   await page.goto('/');
   await page.screenshot({ path: testInfo.outputPath('redesign-overview.png'), fullPage: true });
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await action(page, 'Main Warehouse').click();
   await expectReadableFleet(page);
   await page.screenshot({ path: testInfo.outputPath('redesign-local-fleet.png'), fullPage: true });
@@ -71,10 +72,13 @@ test('all three fleet callouts are visible in a real live warehouse', async ({ p
   expect(apiUrl).toBeTruthy();
   await expect.poll(async () => (await request.get(`${apiUrl}/health/ready`)).status(), { timeout: 30000 }).toBe(200);
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await action(page, 'Main Warehouse').click();
   await action(page, 'Live backend').click();
   await action(page, 'Create live Main Warehouse').click();
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
   await expect(page.getByRole('region', { name: 'Delivery tasks' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await expectReadableFleet(page);
   await action(page, 'Step').click();
   await expect(page.locator('.kpi').filter({ hasText: 'FLEET TICK' }).locator('strong')).toHaveText('1');

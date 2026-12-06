@@ -294,3 +294,59 @@ footer { margin-top: 19px; padding: 13px 0 0; border-top: 1px solid var(--line);
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Operating mode, workspace tabs and fleet overview */
+[hidden] { display: none !important; }
+.topbar-content { grid-template-columns: 1fr auto; min-height: 55px; }
+.branding { border: 0; background: none; padding: 5px 0; color: var(--ink); }
+.workspace-tag { grid-row: 1; grid-column: 2; }
+.online-dot[data-connection="Not connected"] { background: #928890; }
+.online-dot[data-connection="Unavailable"] { background: var(--accent); }
+.intro { align-items: center; margin-bottom: 14px; }
+.session-controls { gap: 5px; }
+.mode-switch { background: #f2ede8; gap: 4px; padding: 4px; }
+.mode-switch button { display: flex; align-items: center; gap: 8px; position: relative; text-align: left; min-height: 50px; }
+.mode-switch button.active { box-shadow: inset 0 -2px var(--burgundy), 0 1px 3px #2417200b; }
+.mode-switch strong, .mode-switch small { display: block; }
+.mode-switch strong { font-size: 12px; }
+.mode-switch small { color: var(--secondary); font-size: 10px; font-weight: 500; margin-top: 3px; white-space: normal; }
+.mode-icon { display: grid; place-items: center; width: 27px; height: 27px; flex: 0 0 27px; border-radius: 6px; background: #f6edf0; color: var(--burgundy); }
+.mode-icon svg { width: 15px; height: 15px; }
+.workspace-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.workspace-tabs button { position: relative; padding: 8px 3px 11px; border: 0; background: none; color: var(--secondary); font-size: 13px; font-weight: 630; }
+.workspace-tabs button:hover, .workspace-tabs [aria-selected="true"] { color: var(--burgundy); }
+.workspace-tabs [aria-selected="true"]::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--burgundy); }
+.kpis-compact { margin-bottom: 12px; }
+.kpis-compact .kpi { padding-block: 9px; }
+.kpis-compact .kpi strong { font-size: 20px; margin-top: 4px; }
+.kpis-compact .kpi-detail { display: none; }
+.overview-workspace { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
+.overview-fleet .panel-head, .overview-progress .panel-head { border-bottom: 1px solid var(--line); }
+.fleet-summary { margin: 0; padding: 0 var(--panel-padding); list-style: none; }
+.fleet-summary li { display: grid; align-items: center; grid-template-columns: 40px minmax(0,1fr) auto auto; gap: 10px; padding: 10px 0; }
+.fleet-summary li + li { border-top: 1px solid var(--line); }
+.overview-unit { width: 36px; border-radius: 6px; background: #f8f6f4; }
+.fleet-summary strong { display: block; font-size: 13px; }
+.fleet-summary small, .overview-battery, .overview-empty, .overview-connection { font-size: 11px; color: var(--secondary); }
+.overview-battery { justify-self: end; font-variant-numeric: tabular-nums; }
+.overview-empty, .overview-connection { margin: 12px var(--panel-padding); }
+.overview-progress progress { display: block; width: 100%; height: 7px; margin-top: 8px; accent-color: var(--burgundy); }
+.overview-counts { margin: 8px var(--panel-padding); display: flex; gap: 15px; flex-wrap: wrap; }
+.overview-counts dt { font-size: 11px; color: var(--secondary); }
+.overview-counts dd { margin: 3px 0; font-size: 16px; font-weight: 650; }
+.overview-action { margin: 10px var(--panel-padding) 15px; }
+.deliveries-empty { padding: 22px var(--panel-padding); }
+.deliveries-empty h2 { font-size: 18px; margin: 9px 0 4px; }
+.deliveries-empty p { font-size: 13px; margin: 0; color: var(--secondary); }
+[role="tabpanel"] > .task-panel { margin-top: 0; }
+@media (max-width: 720px) { .overview-workspace { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 570px) {
+  .intro { align-items: stretch; }
+  .session-controls { display: grid; justify-items: start; gap: 5px; }
+  .mode-switch { width: 100%; }
+  .mode-switch button { flex: 1 1 0; min-width: 0; padding: 6px; gap: 5px; }
+  .mode-icon { flex-basis: 21px; width: 21px; height: 23px; }
+  .fleet-summary li { grid-template-columns: 34px minmax(0,1fr) auto; gap: 5px 8px; }
+  .overview-battery { grid-column: 2 / -1; justify-self: start; }
+  .kpis-compact .kpi strong { font-size: 17px; }
+}

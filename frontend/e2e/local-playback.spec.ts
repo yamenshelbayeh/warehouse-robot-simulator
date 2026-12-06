@@ -10,6 +10,7 @@ test('local 2D auto-advances, pauses, resumes, steps, completes and resets', asy
   await page.clock.install({ time: beginning });
   await page.clock.pauseAt(new Date(beginning.getTime() + 1000));
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await action(page, 'Start').click();
   await expect(status(page)).toHaveText('Running');
   await page.clock.fastForward(850);
@@ -44,6 +45,7 @@ test('local 2D auto-advances, pauses, resumes, steps, completes and resets', asy
 
 test('local 3D playback does not retain a timer from a previous view or mode', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await action(page, 'Start').click();
   await action(page, '3D Demo').click();
   await expect(page.locator('canvas')).toBeVisible();
@@ -74,6 +76,7 @@ test('local 3D playback does not retain a timer from a previous view or mode', a
 
 test('local Main Warehouse automatically moves all three robots and stops at completion', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Simulation' }).click();
   await action(page, 'Main Warehouse').click();
   const position = page.getByText('Current position', { exact: true }).locator('..').locator('strong');
   const starts = new Map<string, string>();
