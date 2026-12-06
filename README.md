@@ -1,3 +1,37 @@
+
+## Platform Showcase
+
+<div align="center">
+
+<img src="docs/screenshots/simulation.png" width="100%" alt="Warehouse/OS interactive 3D warehouse simulation"/>
+
+**Interactive 3D Warehouse — Real-time multi-robot coordination**
+
+<br/>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/overview.png" width="100%" alt="Fleet overview"/>
+      <br/>
+      <b>Fleet Intelligence</b>
+      <br/>
+      System status, robot monitoring and simulation analytics.
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/deliveries.png" width="100%" alt="Delivery management"/>
+      <br/>
+      <b>Delivery Operations</b>
+      <br/>
+      Priority scheduling, task assignment and persistent delivery management.
+    </td>
+  </tr>
+</table>
+
+</div>
+
+---
+
 <div align="center">
 
 # WAREHOUSE / OS
