@@ -1207,9 +1207,7 @@ useEffect(() => {
                                   ) : isGoal ? (
                                     <GoalIcon />
                                   ) : pickup ? (
-                                    <span className="pickup-mark">
-                                      PICKUP
-                                    </span>
+                                    <span className="pickup-mark" title="Pickup station" aria-label="Pickup station">P</span>
                                   ) : onRoute ? (
                                     <span className="route-marker" />
                                   ) : null}
