@@ -8,6 +8,7 @@ import {
 } from './api';
 import Warehouse3D from './components/warehouse/Warehouse3D';
 import ManualAssignment from './components/ManualAssignment';
+import { getRobotColor } from './palette';
 import { finalWarehouseLayout } from './data/warehouseLayout';
 import {
   advanceFleet,
@@ -19,17 +20,7 @@ import './style.css';
 type Mode = 'demo' | 'live';
 type ViewMode = '2d' | '3d' | 'main';
 
-const ROBOT_COLORS: Record<string, string> = {
-  R1: '#b4233a',
-  R2: '#2563eb',
-  R3: '#16a085',
-};
-
-const DEFAULT_COLOR = '#b4233a';
-
-function getRobotColor(id: string): string {
-  return ROBOT_COLORS[id] ?? DEFAULT_COLOR;
-}
+const DEFAULT_COLOR = getRobotColor('R1');
 
 const demoRoute: Position[] = [
   { row: 0, column: 0 },
@@ -62,9 +53,13 @@ const same = (a: Position, b: Position) =>
 function Icon({
   name,
 }: {
-  name: 'play' | 'pause' | 'step' | 'reset';
+  name: 'play' | 'pause' | 'step' | 'reset' | 'robot' | 'grid' | 'pulse' | 'timer';
 }) {
   const paths = {
+    robot: <><rect x="4" y="6" width="16" height="12" rx="4" /><path d="M8 6V4m8 2V4M8 18v2m8-2v2m-8-7h8m-6-4h4" /></>,
+    grid: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 10h16M4 15h16M10 4v16m5-16v16" /></>,
+    pulse: <path d="M3 12h4l3-6 4 12 3-6h4" />,
+    timer: <><circle cx="12" cy="13" r="7" /><path d="M12 9v4l2 2M10 3h4m4 4 1-1" /></>,
     play: (
       <path d="m8 5 11 7-11 7z" fill="currentColor" />
     ),
@@ -103,101 +98,21 @@ function Icon({
 // COLORED ROBOT ICON
 // ==========================================
 
-function RobotIcon({
-  large = false,
-  color = DEFAULT_COLOR,
-}: {
-  large?: boolean;
-  color?: string;
-}) {
+function RobotIcon({ large = false, color = DEFAULT_COLOR }: { large?: boolean; color?: string }) {
   return (
-    <svg
-      className={`robot-svg ${large ? 'large' : ''}`}
-      viewBox="0 0 80 80"
-      role="img"
-      aria-label="Warehouse robot"
-    >
-      <ellipse
-        cx="40"
-        cy="69"
-        rx="24"
-        ry="5"
-        fill="#4f1020"
-        opacity=".16"
-      />
-
-      <rect
-        x="12"
-        y="35"
-        width="8"
-        height="24"
-        rx="3"
-        fill="#5e6878"
-      />
-
-      <rect
-        x="60"
-        y="35"
-        width="8"
-        height="24"
-        rx="3"
-        fill="#5e6878"
-      />
-
-      <rect
-        x="16"
-        y="19"
-        width="48"
-        height="44"
-        rx="12"
-        fill={color}
-        stroke={color}
-        strokeWidth="2"
-      />
-
-      <rect
-        x="24"
-        y="13"
-        width="32"
-        height="10"
-        rx="5"
-        fill={color}
-      />
-
-      <rect
-        x="22"
-        y="28"
-        width="36"
-        height="25"
-        rx="8"
-        fill="#fff5f5"
-      />
-
-      <circle
-        cx="32"
-        cy="39"
-        r="4"
-        fill={color}
-      />
-
-      <circle
-        cx="48"
-        cy="39"
-        r="4"
-        fill={color}
-      />
-
-      <path
-        d="M34 47q6 5 12 0"
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+    <svg className={`robot-svg ${large ? 'large' : ''}`} viewBox="0 0 80 80"
+      role="img" aria-label="Warehouse robot">
+      <ellipse cx="40" cy="67" rx="29" ry="5" fill="#221C28" opacity=".18" />
+      {[17, 56].map(x => <rect key={x} x={x} y="25" width="7" height="31" rx="3" fill="#27242D" />)}
+      <rect x="20" y="14" width="40" height="48" rx="10" fill="#34313B" />
+      <rect x="21" y="15" width="38" height="36" rx="9" fill="#E9E5E0" stroke="#FBF9F6" />
+      <rect x="26" y="20" width="28" height="24" rx="5" fill={color} />
+      <path d="M31 27h18m-18 4h18m-18 4h11" stroke="#fff" strokeWidth="1.5" opacity=".4" />
+      <rect x="26" y="51" width="28" height="6" rx="2" fill="#19171E" />
+      <path d="M30 54h20" stroke="#71DBC4" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
-
 // ==========================================
 // SHELF ICON
 // ==========================================
@@ -295,6 +210,16 @@ function GoalIcon() {
 // ROBOT SELECTION PANEL
 // ==========================================
 
+const robotPhaseLabels: Record<string, string> = {
+  ToPickup: 'To pickup',
+  MovingToPickup: 'To pickup',
+  PickingUp: 'Picking up',
+  ToDropoff: 'To dropoff',
+  MovingToDropoff: 'To dropoff',
+  DroppingOff: 'Dropping off',
+};
+const robotPhaseLabel = (phase: string) => robotPhaseLabels[phase] ?? phase;
+
 function MainFleetStatus({
   robots,
   selectedId,
@@ -305,21 +230,9 @@ function MainFleetStatus({
   onSelect: (id: string) => void;
 }) {
   return (
-    <div style={{ padding: '16px 24px' }}>
-      <div
-        className="section-divider-title"
-        style={{ margin: '0 0 12px' }}
-      >
-        SELECT A ROBOT
-      </div>
-
-      <div
-        style={{
-          display: 'flex',
-          gap: 8,
-          flexWrap: 'wrap',
-        }}
-      >
+    <div className="fleet-selector">
+      <div className="section-divider-title">Select a robot</div>
+      <div className="fleet-switch" role="group" aria-label="Select a robot">
         {robots.map(robot => {
           const color = getRobotColor(robot.id);
           const selected = robot.id === selectedId;
@@ -328,21 +241,14 @@ function MainFleetStatus({
             <button
               key={robot.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => onSelect(robot.id)}
-              style={{
-                padding: '10px 15px',
-                borderRadius: 8,
-                cursor: 'pointer',
-                fontWeight: 750,
-                border: `1px solid ${color}`,
-                background: selected ? color : '#ffffff',
-                color: selected ? '#ffffff' : color,
-                transition: 'all 0.2s ease',
-              }}
+              style={{ borderColor: selected ? color : undefined }}
             >
+              <i style={{ backgroundColor: color }} aria-hidden="true" />
               {robot.id}
               {' · '}
-              {robot.phase}
+              {robotPhaseLabel(robot.phase)}
             </button>
           );
         })}
@@ -752,107 +658,41 @@ useEffect(() => {
 
   return (
     <div className="app">
-      <div className="accent-line" />
-
-      {/* HEADER */}
       <header className="topbar">
         <div className="topbar-content">
-          <div className="branding">
-            <span className="brand-icon">▦</span>
-
-            <span>
-              <strong>
-                WAREHOUSE
-                <span className="red">/OS</span>
-              </strong>
-
-              <small>
-                SDE MANIACS · RUNTIME TERROR
-              </small>
-            </span>
-          </div>
-
-          <div className="header-right">
-            <span className="workspace-tag">
-              <span className="online-dot" />
-              Prototype workspace
-            </span>
-
-            <span className="user-avatar">
-              RT
-            </span>
-          </div>
+          <a className="branding" href="#overview" aria-label="Warehouse/OS overview">
+            <span className="brand-icon"><Icon name="grid" /></span>
+            <strong>Warehouse<span className="red">/OS</span></strong>
+          </a>
+          <nav className="product-nav" aria-label="Workspace">
+            <a href="#overview" className="nav-current">Overview</a>
+            <a href="#warehouse-map">Warehouse</a>
+            <a href="#fleet">Fleet</a>
+            {live && snapshot && <a href="#deliveries">Deliveries</a>}
+          </nav>
+          <span className="workspace-tag"><span className="online-dot" />{live ? 'Live session' : 'Local session'}</span>
         </div>
       </header>
 
-      <main className="container">
-        {/* BREADCRUMBS */}
-        <div className="breadcrumbs">
-          <span>Workspace</span>
-          <span>/</span>
-          <strong>Simulation overview</strong>
-        </div>
-
-        {/* HERO */}
-        <section className="hero">
-          <div className="hero-content">
-            <span className="hero-eyebrow">
-              FLEET CONTROL CENTER · PHASE 2
-            </span>
-
-            <h1>
-              Warehouse Robot Simulator
-            </h1>
-
-            <p>
-              Monitor robot navigation in 2D,
-              explore 3D environments, and manage
-              multiple autonomous warehouse robots.
-            </p>
+      <main className="container" id="overview">
+        <section className="intro">
+          <div className="intro-copy">
+            <div className="eyebrow">Warehouse operations</div>
+            <h1>Fleet control</h1>
+            <p>Monitor robot movement, warehouse routes, and deliveries.</p>
           </div>
-
-          <span className="hero-badge">
-            {main && !live
-              ? '● LOCAL MULTI-ROBOT DEMO'
-              : live
-                ? '● LIVE API MODE'
-                : '● A* DEMO MODE'}
-          </span>
+          <div className="session-controls">
+            <div className="mode-switch" role="group" aria-label="Data source">
+              <button type="button" className={mode === 'demo' ? 'active' : ''} disabled={busy}
+                aria-pressed={!live} onClick={() => changeMode('demo')}>Local demo</button>
+              <button type="button" className={live ? 'active' : ''} disabled={busy}
+                aria-pressed={live} onClick={() => changeMode('live')}>Live backend</button>
+            </div>
+            <span className="mode-caption">
+              {main && !live ? '● LOCAL MULTI-ROBOT DEMO' : live ? '● LIVE API MODE' : '● A* DEMO MODE'}
+            </span>
+          </div>
         </section>
-
-        {/* DATA SOURCE */}
-        <div className="integration-bar">
-          <div>
-            <strong>Data source</strong>
-
-            <span>
-              Choose local demonstration or live backend data
-            </span>
-          </div>
-
-          <div className="mode-switch">
-            <button
-              type="button"
-              className={
-                mode === 'demo' ? 'active' : ''
-              }
-              disabled={busy}
-              onClick={() => changeMode('demo')}
-            >
-              Local demo
-            </button>
-
-            <button
-              type="button"
-              className={live ? 'active' : ''}
-              disabled={busy}
-              onClick={() => changeMode('live')}
-            >
-              Live backend
-            </button>
-          </div>
-        </div>
-
         {/* LIVE BACKEND CONTROLS */}
         {live && (
           <div className="backend-tools">
@@ -916,6 +756,7 @@ useEffect(() => {
           aria-label="Simulation metrics"
         >
           <div className="kpi">
+            <span className="metric-icon"><Icon name="robot" /></span>
             <span className="kpi-label">
               ROBOTS
             </span>
@@ -934,6 +775,7 @@ useEffect(() => {
           </div>
 
           <div className="kpi">
+            <span className="metric-icon"><Icon name="grid" /></span>
             <span className="kpi-label">
               WAREHOUSE GRID
             </span>
@@ -948,6 +790,7 @@ useEffect(() => {
           </div>
 
           <div className="kpi">
+            <span className="metric-icon"><Icon name="timer" /></span>
             <span className="kpi-label">
               {main
                 ? 'FLEET TICK'
@@ -974,11 +817,12 @@ useEffect(() => {
           </div>
 
           <div className="kpi">
+            <span className="metric-icon"><Icon name="pulse" /></span>
             <span className="kpi-label">
               STATUS
             </span>
 
-            <strong className="state-title">
+            <strong className="state-title" data-state={status.toLowerCase().replace(/ /g, '-')}>
               {status}
             </strong>
 
@@ -994,20 +838,15 @@ useEffect(() => {
 
         {/* MAIN DASHBOARD */}
         <div className="dashboard">
-          <section className="panel warehouse-panel">
+          <section className="panel warehouse-panel" id="warehouse-map">
             <div className="panel-head">
               <div>
-                <span className="section-eyebrow">
-                  01 / MAP MONITOR
-                </span>
-
                 <h2>
-                  Warehouse visualization
+                  Warehouse map
                 </h2>
 
                 <p>
-                  Robot positions, shelves, stations,
-                  and destinations
+                  {main ? 'Main warehouse' : 'Simulation floor'} · {live ? 'Live snapshot' : 'Local demo'}
                 </p>
               </div>
 
@@ -1032,6 +871,7 @@ useEffect(() => {
                 }
                 disabled={busy}
                 onClick={() => changeView('2d')}
+                aria-pressed={warehouseView === '2d'}
               >
                 2D View
               </button>
@@ -1045,6 +885,7 @@ useEffect(() => {
                 }
                 disabled={busy}
                 onClick={() => changeView('3d')}
+                aria-pressed={warehouseView === '3d'}
               >
                 3D Demo
               </button>
@@ -1058,6 +899,7 @@ useEffect(() => {
                 }
                 disabled={busy}
                 onClick={() => changeView('main')}
+                aria-pressed={warehouseView === 'main'}
               >
                 Main Warehouse
               </button>
@@ -1067,6 +909,7 @@ useEffect(() => {
             {main ? (
               <div className="warehouse-3d-container">
                 <Warehouse3D
+                  key={live ? snapshot?.id ?? 'unloaded' : 'demo'}
                   rows={displayRows}
                   columns={displayColumns}
                   robotPosition={activeFleetRobot.position}
@@ -1091,6 +934,7 @@ useEffect(() => {
               /* ORIGINAL 3D DEMO */
               <div className="warehouse-3d-container">
                 <Warehouse3D
+                  key={live ? snapshot?.id ?? 'unloaded' : 'demo'}
                   rows={rows}
                   columns={columns}
                   robotPosition={position}
@@ -1107,14 +951,15 @@ useEffect(() => {
             ) : (
               /* ORIGINAL 2D VIEW */
               <>
+                <div className="map-stage">
                 <div className="map-toolbar">
                   <div className="toolbar-label">
                     <span className="live-indicator" />
-                    FLOOR PLAN · LEVEL 01
+                    Floor plan
                   </div>
 
                   <div className="map-grid-reference">
-                    ORIGIN (0, 0) · ROW / COLUMN
+                    Origin 00 / 00
                   </div>
                 </div>
 
@@ -1125,10 +970,8 @@ useEffect(() => {
                       gridTemplateColumns:
                         `25px repeat(${columns}, minmax(0, 1fr))`,
                       width:
-                        `min(100%,${Math.max(
-                          420,
-                          columns * 95
-                        )}px)`,
+                        `min(100%, ${columns * 76 + 28}px)`,
+                      minWidth: columns > 10 ? columns * 36 + 25 : undefined,
                     }}
                   >
                     <div className="corner-axis" />
@@ -1221,7 +1064,7 @@ useEffect(() => {
                                           : ''
                                       }`}
                                     >
-                                      <RobotIcon />
+                                      <RobotIcon color={getRobotColor(`R${snapshot?.robots.find(unit => live && same(unit.position, p))?.id ?? 1}`)} />
 
                                       <span className="robot-unit-tag">
                                         R{live
@@ -1254,6 +1097,7 @@ useEffect(() => {
                     )}
                   </div>
                 </div>
+                </div>
 
                 {/* MAP LEGEND */}
                 <div className="legend">
@@ -1268,7 +1112,7 @@ useEffect(() => {
                     <span className="legend-shelf">
                       <ShelfIcon />
                     </span>
-                    Shelf
+                    Storage
                   </div>
 
                   <div>
@@ -1277,8 +1121,12 @@ useEffect(() => {
                   </div>
 
                   <div>
+                    <i className="legend-pickup" />
+                    Pickup
+                  </div>
+                  <div>
                     <i className="legend-finish" />
-                    Goal
+                    Dropoff
                   </div>
                 </div>
 
@@ -1292,19 +1140,15 @@ useEffect(() => {
           </section>
 
           {/* ROBOT INSPECTOR */}
-          <aside className="panel operations-panel">
+          <aside className="panel operations-panel" id="fleet">
             <div className="panel-head">
               <div>
-                <span className="section-eyebrow">
-                  02 / FLEET STATUS
-                </span>
-
                 <h2>
                   Robot inspector
                 </h2>
 
                 <p>
-                  Position, state, task and simulation controls
+                  Robot state and playback controls
                 </p>
               </div>
 
@@ -1378,10 +1222,81 @@ useEffect(() => {
                       : undefined,
                   }}
                 >
-                  {inspectorStatus}
+                  {robotPhaseLabel(inspectorStatus)}
                 </span>
               </div>
             </div>
+
+            {/* SIMULATION BUTTONS */}
+            <div className="section-divider-title control-divider">
+              SIMULATION CONTROLS
+            </div>
+
+            <div className="actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={playing ? false : !canTick}
+                onClick={() =>
+                  setPlaying(p => !p)
+                }
+              >
+                <Icon
+                  name={
+                    playing
+                      ? 'pause'
+                      : 'play'
+                  }
+                />
+
+                {playing ? 'Pause' : 'Start'}
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={!canTick || (live && playing)}
+                onClick={() => {
+                  setPlaying(false);
+                  void advance();
+                }}
+              >
+                <Icon name="step" />
+                Step
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={live && (busy || !snapshot)}
+                onClick={live ? () => void refreshSnapshot() : resetSimulation}
+              >
+                <Icon name="reset" />
+
+                {live ? 'Refresh snapshot' : 'Reset'}
+              </button>
+              {live && (
+                <button type="button" className="btn btn-outline"
+                  disabled={busy || !snapshot?.canRestart} onClick={restartSimulation}
+                  aria-describedby="restart-help">
+                  Restart Simulation
+                </button>
+              )}
+            </div>
+
+            {(tickBlocked || (live && playing)) && (
+              <p className="controls-help">{tickBlocked || 'Pause playback to advance one tick at a time.'}</p>
+            )}
+            {live && (
+              <p className="controls-help" id="restart-help">
+                {snapshot && !snapshot.canRestart
+                  ? 'This run has no saved starting setup. Create a fresh live scenario to enable restart.'
+                  : 'Restart creates a new run from the starting setup and keeps the previous run.'}
+                {lastRefresh && lastRefresh.id === snapshot?.id && (
+                  <> Last refreshed <time dateTime={lastRefresh.time.toISOString()}>{lastRefresh.time.toLocaleTimeString()}</time>.</>
+                )}
+              </p>
+            )}
 
             {/* NAVIGATION INFORMATION */}
             <div className="section-divider-title">
@@ -1422,7 +1337,7 @@ useEffect(() => {
 
                 <strong>
                   {main && !live
-                    ? inspectorStatus
+                    ? robotPhaseLabel(inspectorStatus)
                     : live
                       ? task?.status ?? 'No task'
                       : `${step} / ${demoTotal} steps`}
@@ -1517,89 +1432,18 @@ useEffect(() => {
               </div>
             </div>
 
-            {/* SIMULATION BUTTONS */}
-            <div className="section-divider-title control-divider">
-              SIMULATION CONTROLS
-            </div>
-
-            <div className="actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={playing ? false : !canTick}
-                onClick={() =>
-                  setPlaying(p => !p)
-                }
-              >
-                <Icon
-                  name={
-                    playing
-                      ? 'pause'
-                      : 'play'
-                  }
-                />
-
-                {playing ? 'Pause' : 'Start'}
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-outline"
-                disabled={!canTick || (live && playing)}
-                onClick={() => {
-                  setPlaying(false);
-                  void advance();
-                }}
-              >
-                <Icon name="step" />
-                Step
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-outline"
-                disabled={live && (busy || !snapshot)}
-                onClick={live ? () => void refreshSnapshot() : resetSimulation}
-              >
-                <Icon name="reset" />
-
-                {live ? 'Refresh snapshot' : 'Reset'}
-              </button>
-              {live && (
-                <button type="button" className="btn btn-outline"
-                  disabled={busy || !snapshot?.canRestart} onClick={restartSimulation}
-                  aria-describedby="restart-help">
-                  Restart Simulation
-                </button>
-              )}
-            </div>
-
-            {(tickBlocked || (live && playing)) && (
-              <p className="controls-help">{tickBlocked || 'Pause playback to advance one tick at a time.'}</p>
-            )}
-            {live && (
-              <p className="controls-help" id="restart-help">
-                {snapshot && !snapshot.canRestart
-                  ? 'This run has no saved starting setup. Create a fresh live scenario to enable restart.'
-                  : 'Restart creates a new run from the starting setup and keeps the previous run.'}
-                {lastRefresh && lastRefresh.id === snapshot?.id && (
-                  <> Last refreshed <time dateTime={lastRefresh.time.toISOString()}>{lastRefresh.time.toLocaleTimeString()}</time>.</>
-                )}
-              </p>
-            )}
-
             <div className="side-note">
               {main && !live
-                ? 'Local three-robot demo with basic collision prevention. Choose Live backend to use persisted robots and backend algorithms.'
+                ? 'Three-robot demo with local collision prevention.'
                 : live
-                  ? 'Live mode calls the ASP.NET Core API and modifies persisted simulation state.'
-                  : 'Demo mode uses local example data and does not change the database.'}
+                  ? 'Live playback advances the selected warehouse.'
+                  : 'Local playback does not update live warehouse runs.'}
             </div>
           </aside>
         </div>
 
         {live && snapshot && (
-          <section className="panel task-panel" aria-label="Delivery tasks">
+          <section className="panel task-panel" id="deliveries" aria-label="Delivery tasks">
             <div className="panel-head"><div><h2>Delivery tasks</h2><p>Persisted task status and robot assignments</p></div>
               <button disabled={!!assignmentBlocked} aria-describedby={assignmentBlocked ? 'assignment-help' : undefined}
                 onClick={() => updateLive(api.assignNext, (before, after) => {
@@ -1642,7 +1486,8 @@ useEffect(() => {
                 return <tr key={t.id} className={t.id === newTaskId ? 'task-new' : undefined}>
                   <td>{t.id.slice(0, 8)}{t.id === newTaskId && <small className="task-new-label">New</small>}</td>
                   <td>{key(t.pickup)} → {key(t.dropoff)}</td><td>{t.load}</td><td>{t.priority}</td>
-                  <td>{a ? 'R' + a.robotId : 'Unassigned'}</td><td>{t.status === 'InProgress' ? 'In progress' : t.status}</td><td>
+                  <td>{a ? 'R' + a.robotId : 'Unassigned'}</td>
+                  <td><span className="task-status" data-status={t.status}>{t.status === 'InProgress' ? 'In progress' : t.status}</span></td><td>
                   {t.status === 'Pending' && <button disabled={!!assignmentBlocked}
                     onClick={() => setManualTaskId(t.id)}>Choose robot</button>}
                   {['Pending', 'Assigned'].includes(t.status) && <button disabled={busy || playing} onClick={() => updateLive(w => api.taskAction(w, t.id, 'cancel'))}>Cancel</button>}
@@ -1655,11 +1500,11 @@ useEffect(() => {
         {/* FOOTER */}
         <footer>
           <span>
-            © 2026 SDE Maniacs · Runtime Terror
+            Warehouse/OS
           </span>
 
           <span>
-            React + TypeScript · Phase 2 / Multi-Robot Simulation
+            SDE Maniacs · Runtime Terror
           </span>
         </footer>
       </main>

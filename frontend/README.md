@@ -56,4 +56,6 @@ npm run test:e2e
 
 Playwright serves the production build on port 4173. The local tests cover automatic motion, completion, pause, resume, stepping, and timer cleanup across the three views. The live tests use the real API and PostgreSQL for restart, manual and automatic assignment, refresh feedback, stale replies, failure handling, and persisted deliveries after reload. Use a disposable database because the browser tests create warehouses. Screenshots and traces are saved in the ignored `test-results/` directory.
 
-The original burgundy/ivory styling and controls are retained. The Three.js production bundle currently triggers Vite's advisory size warning; builds still succeed.
+The dashboard uses the Warehouse/OS burgundy and ivory palette and a drafting-style 2D floor plan. In 3D, the procedural AMRs use the same robot IDs and positions as the existing simulation. Storage racks use instanced meshes, and screen-space ID plates stay legible while the camera moves. Pickup and dropoff markers use distinct colors and arrow shapes.
+
+The browser suite checks the three callouts for visibility, overlap and color separation with local and live data, and exercises movement, camera reset, orbit, pan, zoom and a narrow viewport. It saves desktop and mobile captures in the `warehouse-visuals` test output. The Three.js bundle still produces Vite's advisory size warning.
