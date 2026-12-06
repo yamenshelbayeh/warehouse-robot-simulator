@@ -6,7 +6,12 @@
 ![Release: Phase 2](https://img.shields.io/badge/Release-Phase%202-8B1538?style=flat-square&labelColor=500B23)
 ![Platform: Web](https://img.shields.io/badge/Platform-Web-8B1538?style=flat-square&labelColor=500B23)
 
-[**Launch Warehouse/OS**](https://warehouse-robot-simulator.vercel.app/) · [**Documentation**](docs/) · [**Coverage report**](docs/test-coverage/README.md) [![Coverage Report](https://img.shields.io/badge/COVERAGE_REPORT-VIEW_LIVE-8B1538?style=for-the-badge&labelColor=500B23)](https://yamenshelbayeh.github.io/warehouse-robot-simulator/test-coverage/index.html)
+
+[![Application](https://img.shields.io/badge/APPLICATION-LAUNCH-8B1538?style=for-the-badge&labelColor=500B23)](https://warehouse-robot-simulator.vercel.app/)
+[![Documentation](https://img.shields.io/badge/DOCUMENTATION-EXPLORE-8B1538?style=for-the-badge&labelColor=500B23)](docs/)
+[![Coverage](https://img.shields.io/badge/COVERAGE-VIEW_LIVE-8B1538?style=for-the-badge&labelColor=500B23)](https://yamenshelbayeh.github.io/warehouse-robot-simulator/test-coverage/index.html)
+[![GitHub](https://img.shields.io/badge/GITHUB-SOURCE_CODE-8B1538?style=for-the-badge&labelColor=500B23&logo=github&logoColor=white)](https://github.com/yamenshelbayeh/warehouse-robot-simulator)
+
 
 </div>
 
