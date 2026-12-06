@@ -70,7 +70,7 @@ dotnet ef migrations script --idempotent --project backend/Warehouse.Api --outpu
 dotnet ef database update --project backend/Warehouse.Api
 ```
 
-Review generated SQL when using a managed database change process. Existing migrations are `InitialWarehouse` and `AddRobotWaitTicks`; no duplicate migration is needed. The upgrade from the initial schema is covered by a test preserving existing robot data. Do not use database deletion, volume removal, or test cleanup commands on production.
+Review generated SQL when using a managed database change process. Apply `InitialWarehouse`, `AddRobotWaitTicks`, and `SaveScenarioSeed` as applicable. The last migration adds a nullable starting-setup column and preserves existing runs. Use the existing Railway migration command before serving the new API, then let the frontend deploy against the updated backend. Do not use database deletion, volume removal, or test cleanup commands on production.
 
 ## 4. Start and check the API
 
@@ -101,7 +101,7 @@ Choose the intended Production/Preview environments and redeploy. Vite embeds th
 2. Check the connection, create a live warehouse, and inspect its three robots.
 3. Start playback; verify all three deliveries complete with actual movement and task updates.
 4. Reload, reconnect and select that warehouse. Confirm tick, positions, battery and completion persist.
-5. Test 2D and both 3D views, task controls, and a second browser's conflicting update.
+5. Test local playback in all three views, manual and automatic assignment, refresh feedback, and restart in a separate test run.
 6. Confirm requests use the intended HTTPS API, preflight allows only configured origins, readiness is healthy, and server logs contain no unexplained errors.
 
 These online steps remain outstanding until performed by the deployment owner. Local tests/builds and GitHub CI do not prove that the Vercel site is connected to a deployed backend.

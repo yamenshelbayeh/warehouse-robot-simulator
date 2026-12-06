@@ -78,12 +78,15 @@ The .NET 10 backend includes EF Core/Npgsql persistence, guarded task transition
 battery/capacity eligibility, priority dispatch, wait/deadlock diagnostics and atomic
 movement ticks with cell reservations. The Main Warehouse 12×16 visualization now
 uses real backend snapshots in Live mode, including three robots and task controls.
-The local demo and the existing 2D and 3D views remain available.
+The local demos provide automatic playback in 2D, 3D, and Main Warehouse. Live mode
+supports read-only snapshot refresh, automatic or manual delivery assignment, and
+restart into a new persisted run that preserves the previous run.
 
 - [Run the backend and its demo](docs/backend-setup.md)
 - [Run the frontend and live Main Warehouse](frontend/README.md)
 - [Deployment handoff: API, PostgreSQL and existing Vercel frontend](docs/deployment.md)
 - [Final integration verification and per-card checklist](docs/final-integration.md)
+- [Current test coverage and report generation](docs/test-coverage/README.md)
 - [Domain model and ER diagram](docs/backend-domain.md)
 - [Public API and simulation integration contracts](docs/backend-contracts.md)
 

@@ -88,7 +88,7 @@ To run all backend and simulation tests:
 dotnet test WarehouseRobotSimulator.sln --no-restore
 ```
 
-The final integration currently contains 104 tests covering simulation algorithms, business logic, API functionality, database operations and migration upgrades. See [the verification report](final-integration.md) for what was actually executed.
+The current suite includes 142 cases covering simulation algorithms, business logic, API functionality, database operations, migrations, eligibility, and restart. See the [coverage report](test-coverage/README.md) for results and report generation.
 
 PostgreSQL integration tests require `WAREHOUSE_TEST_POSTGRES` and permission to create test databases. Each test fixture creates and deletes only a generated `warehouse_tests_*` database; it never migrates or deletes the configured database. Use a disposable PostgreSQL instance for testing. If the variable is missing, database tests are skipped, so a passing unit-only run does not verify persistence.
 
