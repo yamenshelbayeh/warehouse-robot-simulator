@@ -886,9 +886,9 @@ useEffect(() => {
           </section>
         </section>
 
-        {/* Keep the canvas and inspector mounted so workspace changes preserve the camera. */}
+        <div className="simulation-workspace" inert={workspace !== 'simulation'}>
         <div className="dashboard" id="workspace-simulation" role="tabpanel"
-          aria-labelledby="tab-simulation" hidden={workspace !== 'simulation'} tabIndex={0}>
+          aria-labelledby="tab-simulation" tabIndex={0}>
           <section className="panel warehouse-panel" id="warehouse-map">
             <div className="panel-head">
               <div>
@@ -1493,6 +1493,7 @@ useEffect(() => {
                   : 'Local playback does not update live warehouse runs.'}
             </div>
           </aside>
+        </div>
         </div>
 
         {live && <div id="workspace-deliveries" role="tabpanel" aria-labelledby="tab-deliveries"

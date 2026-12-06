@@ -399,7 +399,8 @@ function WarehouseScene({ rows, columns, shelves, route, robots, pickups, dropof
     {dropoffs.map(p => <Station key={`d/${p.row}/${p.column}`} position={toWorld(p, rows, columns)} type="dropoff" />)}
     {robots.map(robot => <MovingRobot key={robot.id} robot={robot} target={toWorld(robot.position, rows, columns)}
       groups={groups} reduceMotion={reduceMotion} resetPose={resetPose} />)}
-    <OrbitControls makeDefault enableDamping={!reduceMotion} dampingFactor={.09} screenSpacePanning
+    {/* A demand-rendered scene can go idle with damping left over and resume it on the next tab visit. */}
+    <OrbitControls makeDefault enableDamping={false} screenSpacePanning
       target={[0, .18, 0]} minZoom={zoomLimitBase * .5} maxZoom={zoomLimitBase * 4}
       minPolarAngle={.14} maxPolarAngle={1.42} />
     <LabelProjection key={`${rows}/${columns}`} groups={groups} labels={labels} racks={rackPositions} />

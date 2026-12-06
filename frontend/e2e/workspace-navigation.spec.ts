@@ -62,11 +62,17 @@ test('live playback, warehouse and inspected robot survive workspace changes', a
   await expect(selectedRobot).toBeVisible();
 
   const scene = page.getByRole('group', { name: 'Interactive warehouse model' });
-  const canvas = scene.locator('canvas');
+  const canvas = page.locator('#workspace-simulation canvas');
   const robotLabel = scene.locator('[data-robot-label="R2"]');
   const labelPosition = () => robotLabel.evaluate(element => element.style.transform);
+  const projection = () => scene.locator('.robot-label-chip, .robot-label-leader')
+    .evaluateAll(labels => labels.map(label => (label as HTMLElement).style.transform));
+  const viewportSize = () => canvas.evaluate(element => {
+    const { width, height } = element.getBoundingClientRect();
+    return { width, height };
+  });
   await expect.poll(labelPosition).toMatch(/^translate/);
-  const initialPosition = await labelPosition();
+  const initialProjection = await projection();
   await canvas.evaluate(element => { element.dataset.workspaceTest = 'same-canvas'; });
   const bounds = (await scene.boundingBox())!;
   const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
@@ -74,23 +80,39 @@ test('live playback, warehouse and inspected robot survive workspace changes', a
   await page.mouse.down();
   await page.mouse.move(center.x + 55, center.y + 18, { steps: 8 });
   await page.mouse.up();
-  await expect.poll(labelPosition).not.toBe(initialPosition);
-  // Wait for orbital damping to settle before comparing projected coordinates.
-  await expect.poll(async () => {
-    const before = await labelPosition();
-    await new Promise(resolve => setTimeout(resolve, 120));
-    return (await labelPosition()) === before;
-  }).toBe(true);
-  const orbitPosition = await labelPosition();
-  await tab(page, 'Deliveries').click();
-  await expect(page.getByRole('region', { name: 'Delivery tasks' })).toBeVisible();
-  await tab(page, 'Simulation').click();
-  await expect(canvas).toHaveAttribute('data-workspace-test', 'same-canvas');
-  await expect.poll(labelPosition).toBe(orbitPosition);
+  await expect.poll(projection).not.toEqual(initialProjection);
+  const orbited = await projection();
+  await page.mouse.wheel(0, -180);
+  await expect.poll(projection).not.toEqual(orbited);
+  const zoomed = await projection();
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(center.x + 78, center.y + 32, { steps: 4 });
+  await page.mouse.up({ button: 'right' });
+  await expect.poll(projection).not.toEqual(zoomed);
+  const cameraPose = await projection();
+  expect(cameraPose).toHaveLength(6);
+  const canvasSize = await viewportSize();
+  const stateUrl = `${apiUrl}/api/warehouses/${id}`;
+  const pausedState = await (await request.get(stateUrl)).json();
+  for (const workspace of ['Deliveries', 'Overview']) {
+    await tab(page, workspace).click();
+    await expect(scene).toBeHidden();
+    // Hiding a tab must not send a zero-sized viewport to the renderer.
+    expect(await viewportSize()).toEqual(canvasSize);
+    await expect(picker).toHaveValue(id);
+    await tab(page, 'Simulation').click();
+    await expect(canvas).toHaveAttribute('data-workspace-test', 'same-canvas');
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect.poll(projection).toEqual(cameraPose);
+    await expect(selectedRobot).toBeVisible();
+  }
+  const afterSwitch = await (await request.get(stateUrl)).json();
+  expect(afterSwitch.tick).toBe(pausedState.tick);
+  expect(afterSwitch.robots).toEqual(pausedState.robots);
 
   await action(page, 'Start').click();
   await tab(page, 'Deliveries').click();
-  await expect.poll(async () => (await (await request.get(`${apiUrl}/api/warehouses/${id}`)).json()).tick).toBeGreaterThan(0);
+  await expect.poll(async () => (await (await request.get(stateUrl)).json()).tick).toBeGreaterThan(pausedState.tick);
   await expect(picker).toHaveValue(id);
   await tab(page, 'Overview').click();
   await expect(page.getByRole('region', { name: 'Fleet summary' }).getByRole('listitem')).toHaveCount(3);

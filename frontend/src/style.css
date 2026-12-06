@@ -297,6 +297,8 @@ footer { margin-top: 19px; padding: 13px 0 0; border-top: 1px solid var(--line);
 
 /* Operating mode, workspace tabs and fleet overview */
 [hidden] { display: none !important; }
+/* Keep the 3D viewport measured while its workspace is hidden. */
+.simulation-workspace[inert] { height: 0; overflow: clip; visibility: hidden; }
 .topbar-content { grid-template-columns: 1fr auto; min-height: 55px; }
 .branding { border: 0; background: none; padding: 5px 0; color: var(--ink); }
 .workspace-tag { grid-row: 1; grid-column: 2; }
