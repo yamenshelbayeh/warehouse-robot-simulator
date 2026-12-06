@@ -7,6 +7,7 @@ import {
   type WarehouseSnapshot,
 } from './api';
 import Warehouse3D from './components/warehouse/Warehouse3D';
+import ManualAssignment from './components/ManualAssignment';
 import { finalWarehouseLayout } from './data/warehouseLayout';
 import {
   advanceFleet,
@@ -376,6 +377,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const commandInFlight = useRef(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastRefresh, setLastRefresh] = useState<{ id: string; time: Date }>();
+  const [manualTaskId, setManualTaskId] = useState('');
+  const [newTaskId, setNewTaskId] = useState('');
   const [apiState, setApiState] =
     useState('Not connected');
 
@@ -428,8 +434,10 @@ export default function App() {
     !!snapshot?.tasks.length && snapshot.tasks.every(t =>
       ['Completed', 'Cancelled', 'Failed'].includes(t.status));
 
-  const regularDone = live ? liveDone : demoDone;
-  const finished = live ? liveDone : main ? mainDone : regularDone;
+  const finished = live ? liveDone : main ? mainDone : demoDone;
+  const hasActiveDelivery = snapshot?.assignments.some(assignment => assignment.active) ?? false;
+  const hasPendingDelivery = snapshot?.tasks.some(delivery => delivery.status === 'Pending') ?? false;
+  const manualTask = snapshot?.tasks.find(delivery => delivery.id === manualTaskId && delivery.status === 'Pending');
 
   const position: Position = live
     ? (robot?.position ?? { row: 0, column: 0 })
@@ -499,25 +507,35 @@ export default function App() {
     ? Math.round(completedCount / Math.max(1, taskCount) * 100)
     : Math.round(step / demoTotal * 100);
 
-  const status = live
-    ? !snapshot ? 'Not loaded' : liveDone ? 'Finished' : playing ? 'Running' : 'Paused'
-    : finished ? 'Completed' : playing ? 'Running' : (main ? fleet.tick : step) ? 'Paused' : 'Ready';
+  const ticks = live ? currentTick : main ? fleet.tick : step;
+  let status = ticks ? 'Paused' : 'Ready';
+  if (live && !snapshot) status = 'Not loaded';
+  if (live && snapshot && !hasActiveDelivery && hasPendingDelivery) status = 'Waiting';
+  if (playing) status = 'Running';
+  if (live && snapshot?.robots.some(unit => unit.needsAttention)) status = 'Waiting';
+  if (finished) status = live && completedCount < taskCount ? 'Finished' : 'Completed';
+  if (live && (error || apiState === 'Unavailable')) status = 'Error';
 
-  const canTick = live
-    ? !!snapshot && !!robot && !liveDone && !busy
-    : !finished;
+  let tickBlocked = '';
+  if (live && busy && !playing) tickBlocked = 'Wait for the current request to finish.';
+  else if (live && !snapshot) tickBlocked = 'Load a live warehouse to start or step.';
+  else if (finished) tickBlocked = live ? 'Assign a new delivery or restart the simulation.' : 'Reset the demo to play it again.';
+  else if (live && !hasActiveDelivery) tickBlocked = 'Assign a pending delivery to a robot before starting.';
+  const canTick = !tickBlocked;
+  const assignmentBlocked = playing ? 'Pause playback to manage deliveries.'
+    : busy ? 'Wait for the current request to finish.'
+    : !hasPendingDelivery ? 'Create a delivery to assign a robot.' : '';
 
   // ========================================
   // BACKEND FUNCTIONS
   // ========================================
 
-  // All reads and writes share a synchronous guard: rapid clicks and polling
-  // cannot submit two commands using the same snapshot revision.
-  const runLive = useCallback(async (operation: () => Promise<void>, clearError = true) => {
+  // User commands share a synchronous guard. Polling never takes this lock.
+  const runLive = useCallback(async (operation: () => Promise<void>, operationName?: string) => {
     if (commandInFlight.current) return;
     commandInFlight.current = true;
     setBusy(true);
-    if (clearError) setError('');
+    setError('');
     try {
       await operation();
       setApiState('Connected');
@@ -531,8 +549,9 @@ export default function App() {
           setError('The warehouse changed in another session and refreshing failed. Check the connection and refresh before retrying.');
         }
       } else {
-        setApiState(e instanceof ApiError ? 'Connected — command rejected' : 'Unavailable');
-        setError(e instanceof Error ? e.message : String(e));
+        setApiState(e instanceof ApiError && e.status < 500 ? 'Connected — command rejected' : 'Unavailable');
+        const detail = e instanceof Error ? e.message : String(e);
+        setError(operationName ? `${operationName}: ${detail}` : detail);
       }
     } finally {
       commandInFlight.current = false;
@@ -547,7 +566,12 @@ export default function App() {
   }), [runLive, snapshot]);
 
   const loadWarehouse = useCallback((id: string) => {
+    if (commandInFlight.current) return;
     setPlaying(false);
+    setNotice('');
+    setError('');
+    setManualTaskId('');
+    setNewTaskId('');
     if (!id) { setSelectedId(''); setSnapshot(null); return; }
     void runLive(async () => {
       const result = await api.warehouse(id);
@@ -559,31 +583,40 @@ export default function App() {
 
   const createLive = useCallback(() => {
     setPlaying(false);
+    setNotice('');
+    setManualTaskId('');
+    setNewTaskId('');
     return runLive(async () => {
       await api.ready();
       const result = main ? await api.createMainWarehouse() : await api.createDeliveryDemo();
       setSnapshot(result);
       setSelectedId(result.id);
       setSelectedRobotId('R' + (result.robots[0]?.id ?? 1));
-      setWarehouses(await api.warehouses());
+      setWarehouses(current => [...current, result]);
     });
   }, [main, runLive]);
 
-  const updateLive = useCallback((command: (w: WarehouseSnapshot) => Promise<WarehouseSnapshot>) => {
-    if (!snapshot) return;
-    void runLive(async () => { setSnapshot(await command(snapshot)); });
-  }, [runLive, snapshot]);
+  const updateLive = useCallback((command: (w: WarehouseSnapshot) => Promise<WarehouseSnapshot>,
+    succeeded?: (before: WarehouseSnapshot, after: WarehouseSnapshot) => void) => {
+    if (!snapshot || playing || commandInFlight.current) return;
+    setNotice('');
+    void runLive(async () => {
+      const result = await command(snapshot);
+      setSnapshot(result);
+      succeeded?.(snapshot, result);
+    });
+  }, [runLive, snapshot, playing]);
 
   const advance = useCallback(async () => {
     if (live) {
-      if (!snapshot || busy || liveDone) return;
+      if (!snapshot || !canTick) return;
       await runLive(async () => { setSnapshot(await api.tick(snapshot)); });
     } else if (main) {
       setFleet(current => advanceFleet(current, finalWarehouseLayout));
     } else {
       setStep(s => Math.min(demoTotal, s + 1));
     }
-  }, [main, live, snapshot, busy, liveDone, demoTotal, runLive]);
+  }, [main, live, snapshot, canTick, demoTotal, runLive]);
 
  // Refresh silently without disabling the interface.
 const warehouseId = snapshot?.id;
@@ -630,38 +663,19 @@ useEffect(() => {
     window.clearTimeout(timer);
   };
 }, [live, warehouseId, playing, busy]);
-  // Live backend ticks
+  // Schedule one next tick for the active view and data source. Changing either
+  // source or view, pausing, or completing a run cancels the queued tick.
   useEffect(() => {
-    if (
-      !playing ||
-      !live ||
-      regularDone ||
-      !snapshot ||
-      busy
-    ) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      void advance();
-    }, 850);
-
+    if (!playing || !canTick || (live && busy)) return;
+    const timer = window.setTimeout(() => void advance(), 850);
     return () => window.clearTimeout(timer);
-  }, [
-    playing,
-    main,
-    live,
-    regularDone,
-    snapshot,
-    busy,
-    advance,
-  ]);
+  }, [playing, canTick, ticks, advance, live, busy]);
 
   useEffect(() => {
-    if (finished) {
+    if (finished || (live && !hasActiveDelivery)) {
       setPlaying(false);
     }
-  }, [finished]);
+  }, [finished, live, hasActiveDelivery]);
 
   function changeView(view: ViewMode) {
     setPlaying(false);
@@ -671,24 +685,49 @@ useEffect(() => {
   function changeMode(next: Mode) {
     setPlaying(false);
     setError('');
+    setNotice('');
+    setManualTaskId('');
     setMode(next);
   }
 
   function resetSimulation() {
     setPlaying(false);
+    if (main) setFleet(createInitialFleet(finalWarehouseLayout));
+    else setStep(0);
+  }
 
-    if (main && !live) {
-      setFleet(
-        createInitialFleet(finalWarehouseLayout)
-      );
-      return;
+  async function refreshSnapshot() {
+    if (!snapshot || commandInFlight.current) return;
+    setPlaying(false);
+    setNotice('');
+    setRefreshing(true);
+    try {
+      await runLive(async () => {
+        const latest = await api.warehouse(snapshot.id);
+        setSnapshot(current => current?.id === latest.id && latest.revision >= current.revision ? latest : current);
+        setLastRefresh({ id: latest.id, time: new Date() });
+        setNotice('Snapshot refreshed.');
+      }, 'Refresh failed');
+    } finally {
+      setRefreshing(false);
     }
+  }
 
-    if (live) {
-      void refreshList();
-    } else {
-      setStep(0);
-    }
+  function restartSimulation() {
+    if (!snapshot?.canRestart || commandInFlight.current) return;
+    setPlaying(false);
+    if (!window.confirm('Restart from the original setup? This creates a new run and keeps the current warehouse in your history.')) return;
+    setNotice('');
+    void runLive(async () => {
+      const copy = await api.restart(snapshot);
+      setSnapshot(copy);
+      setSelectedId(copy.id);
+      setSelectedRobotId('R' + (copy.robots[0]?.id ?? 1));
+      setWarehouses(current => [...current, copy]);
+      setManualTaskId('');
+      setNewTaskId('');
+      setNotice('Simulation restarted in a new warehouse. The previous run is still in the warehouse list.');
+    }, 'Restart failed');
   }
 
   // ========================================
@@ -864,19 +903,14 @@ useEffect(() => {
             className="error-banner"
             role="alert"
           >
-            <strong>
-              Connection / API error:
-            </strong>{' '}
-            {error}
-
-            <div>
-              Ensure ASP.NET Core and PostgreSQL
-              are running.
-            </div>
+            <strong>API error</strong>{' '}{error}
           </div>
         )}
 
         {/* DASHBOARD STATISTICS */}
+        {live && <div className="command-feedback" role="status">
+          {refreshing ? 'Refreshing snapshot…' : notice}
+        </div>}
         <section
           className="kpis"
           aria-label="Simulation metrics"
@@ -1511,7 +1545,7 @@ useEffect(() => {
               <button
                 type="button"
                 className="btn btn-outline"
-                disabled={!canTick}
+                disabled={!canTick || (live && playing)}
                 onClick={() => {
                   setPlaying(false);
                   void advance();
@@ -1524,14 +1558,35 @@ useEffect(() => {
               <button
                 type="button"
                 className="btn btn-outline"
-                disabled={busy}
-                onClick={resetSimulation}
+                disabled={live && (busy || !snapshot)}
+                onClick={live ? () => void refreshSnapshot() : resetSimulation}
               >
                 <Icon name="reset" />
 
                 {live ? 'Refresh snapshot' : 'Reset'}
               </button>
+              {live && (
+                <button type="button" className="btn btn-outline"
+                  disabled={busy || !snapshot?.canRestart} onClick={restartSimulation}
+                  aria-describedby="restart-help">
+                  Restart Simulation
+                </button>
+              )}
             </div>
+
+            {(tickBlocked || (live && playing)) && (
+              <p className="controls-help">{tickBlocked || 'Pause playback to advance one tick at a time.'}</p>
+            )}
+            {live && (
+              <p className="controls-help" id="restart-help">
+                {snapshot && !snapshot.canRestart
+                  ? 'This run has no saved starting setup. Create a fresh live scenario to enable restart.'
+                  : 'Restart creates a new run from the starting setup and keeps the previous run.'}
+                {lastRefresh && lastRefresh.id === snapshot?.id && (
+                  <> Last refreshed <time dateTime={lastRefresh.time.toISOString()}>{lastRefresh.time.toLocaleTimeString()}</time>.</>
+                )}
+              </p>
+            )}
 
             <div className="side-note">
               {main && !live
@@ -1546,25 +1601,50 @@ useEffect(() => {
         {live && snapshot && (
           <section className="panel task-panel" aria-label="Delivery tasks">
             <div className="panel-head"><div><h2>Delivery tasks</h2><p>Persisted task status and robot assignments</p></div>
-              <button disabled={busy || playing || !snapshot.tasks.some(t => t.status === 'Pending')}
-                onClick={() => updateLive(api.assignNext)}>Assign next task</button>
+              <button disabled={!!assignmentBlocked} aria-describedby={assignmentBlocked ? 'assignment-help' : undefined}
+                onClick={() => updateLive(api.assignNext, (before, after) => {
+                  const assigned = after.assignments.find(item => !before.assignments.some(previous => previous.id === item.id));
+                  if (assigned) setNotice(`Robot R${assigned.robotId} assigned to task ${assigned.taskId.slice(0, 8)}.`);
+                })}>Assign next task</button>
             </div>
+            {assignmentBlocked && <p id="assignment-help" className="controls-help">{assignmentBlocked}</p>}
             <form className="task-form" onSubmit={event => {
               event.preventDefault();
               const data = new FormData(event.currentTarget);
               const parse = (name: string): Position => { const [row, column] = String(data.get(name)).split(',').map(Number); return { row, column }; };
-              updateLive(w => api.addTask(w, parse('pickup'), parse('dropoff'), Number(data.get('load')), Number(data.get('priority'))));
+              updateLive(w => api.addTask(w, parse('pickup'), parse('dropoff'), Number(data.get('load')), Number(data.get('priority'))),
+                (before, after) => {
+                  const created = after.tasks.find(item => !before.tasks.some(previous => previous.id === item.id));
+                  if (created) {
+                    setNewTaskId(created.id);
+                    setNotice(`Delivery ${created.id.slice(0, 8)} created. Assign a robot to start it.`);
+                  }
+                });
             }}>
               <label>Pickup<select name="pickup" required disabled={busy || playing}>{snapshot.cells.filter(c => c.type === 'Pickup').map(c => <option key={key(c.position)} value={key(c.position)}>{key(c.position)}</option>)}</select></label>
               <label>Dropoff<select name="dropoff" required disabled={busy || playing}>{snapshot.cells.filter(c => c.type === 'Dropoff').map(c => <option key={key(c.position)} value={key(c.position)}>{key(c.position)}</option>)}</select></label>
               <label>Load<input name="load" type="number" min="1" max="1000" defaultValue="2" required disabled={busy || playing} /></label>
               <label>Priority<input name="priority" type="number" min="0" max="10" defaultValue="1" required disabled={busy || playing} /></label>
-              <button disabled={busy || playing}>Add delivery task</button>
+              <button disabled={busy || playing || !snapshot.cells.some(c => c.type === 'Pickup') ||
+                !snapshot.cells.some(c => c.type === 'Dropoff')}>Add delivery task</button>
             </form>
-            <div className="task-table-scroll"><table className="task-table"><thead><tr><th>Task</th><th>Pickup → dropoff</th><th>Priority</th><th>Robot</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody>{snapshot.tasks.map(t => {
+            {manualTask && (
+              <ManualAssignment key={`${snapshot.id}/${manualTask.id}`} snapshot={snapshot}
+                taskId={manualTask.id} blocked={!!assignmentBlocked} onClose={() => setManualTaskId('')}
+                onAssign={robotId => updateLive(w => api.assign(w, manualTask.id, robotId), () => {
+                  setManualTaskId('');
+                  setNotice(`Robot R${robotId} assigned to task ${manualTask.id.slice(0, 8)}.`);
+                })} />
+            )}
+            <div className="task-table-scroll"><table className="task-table"><thead><tr><th>Task</th><th>Pickup → dropoff</th><th>Load</th><th>Priority</th><th>Robot</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>{[...snapshot.tasks].sort((a, b) => Number(b.id === newTaskId) - Number(a.id === newTaskId)).map(t => {
                 const a = snapshot.assignments.find(x => x.taskId === t.id);
-                return <tr key={t.id}><td>{t.id.slice(0, 8)}</td><td>{key(t.pickup)} → {key(t.dropoff)}</td><td>{t.priority}</td><td>{a ? 'R' + a.robotId : 'Unassigned'}</td><td>{t.status}</td><td>
+                return <tr key={t.id} className={t.id === newTaskId ? 'task-new' : undefined}>
+                  <td>{t.id.slice(0, 8)}{t.id === newTaskId && <small className="task-new-label">New</small>}</td>
+                  <td>{key(t.pickup)} → {key(t.dropoff)}</td><td>{t.load}</td><td>{t.priority}</td>
+                  <td>{a ? 'R' + a.robotId : 'Unassigned'}</td><td>{t.status === 'InProgress' ? 'In progress' : t.status}</td><td>
+                  {t.status === 'Pending' && <button disabled={!!assignmentBlocked}
+                    onClick={() => setManualTaskId(t.id)}>Choose robot</button>}
                   {['Pending', 'Assigned'].includes(t.status) && <button disabled={busy || playing} onClick={() => updateLive(w => api.taskAction(w, t.id, 'cancel'))}>Cancel</button>}
                   {['Assigned', 'InProgress'].includes(t.status) && <button disabled={busy || playing} onClick={() => updateLive(w => api.taskAction(w, t.id, 'fail'))}>Mark failed</button>}
                 </td></tr>;

@@ -14,18 +14,24 @@ npm run dev
 
 Open http://localhost:5173. Vite proxies `/api` and `/health` to the local API. Leave `VITE_API_BASE_URL` empty for this setup.
 
+## Local playback
+
+The 2D View and 3D Demo share the original A* route. Main Warehouse runs the three-robot demo. **Start** plays from the current step, **Pause** holds that step, **Step** advances once, and **Reset** returns the selected demo to its starting state. Playback stops at completion. Changing the view or data source pauses playback. Local controls do not need PostgreSQL.
+
 ## Complete live demonstration
 
 1. Select **Main Warehouse**, then **Live backend**.
 2. Click **Create live Main Warehouse**. The API atomically creates the 12×16 layout, 48 shelf cells, three robots and three assigned deliveries. Failed validation saves nothing.
 3. Use **Step** for one backend tick, or **Start/Pause** for serial ticks every 850 ms. Select R1/R2/R3 to inspect its actual position, state, battery, task and wait/deadlock indicators.
 4. The default scenario completes all three deliveries at tick 18. The task table and completion percentage come from persisted task states. No frontend route is invented in live mode.
-5. **Refresh snapshot** reloads persisted data; it does not reset or delete a warehouse. Reloading the page returns to local demo; choose Live backend, refresh the list and select the saved warehouse to resume it.
-6. Add tasks with existing pickup/dropoff stations, a load and a priority. **Assign next task** uses the backend priority dispatcher. Cancellation is available before pickup; marking a delivery failed preserves any carried cargo. A robot carrying failed cargo cannot accept new work.
+5. **Refresh snapshot** pauses playback and reloads the selected warehouse from PostgreSQL. It shows progress, the result, and the time of the last successful refresh. Refresh never writes a tick or resets data. After reloading the page, choose **Live backend**, refresh the list, and select the saved warehouse.
+6. Add deliveries with existing pickup and dropoff stations, a load, and a priority. The most recently added row appears first and is marked **New**. **Assign next task** uses the backend priority dispatcher. To choose a robot yourself, open **Choose robot** on a pending delivery and select an available robot. Start playback after assignment. A robot that completes a delivery becomes eligible again if it meets the next task's route, capacity, and battery requirements.
+7. Cancel a pending or assigned delivery before pickup. Marking a delivery failed preserves any carried cargo, and a robot still carrying it cannot accept another task.
+8. **Restart Simulation** asks for confirmation, then creates a new run at tick 0 with its original layout, robot positions, battery, and delivery setup. The original run remains available in the warehouse list. Older runs that advanced before starting setups were recorded cannot restart. Create a fresh live demo for those runs.
 
 All three views share the same live snapshot. Main Warehouse renders any selected warehouse's actual dimensions/layout; creating a Main Warehouse uses Alhouri's 12×16 layout. The existing **Create live delivery demo** in the other views creates the original 1×5 scenario.
 
-While paused, snapshots refresh every 2.5 seconds. Commands and refreshes are serialized. A stale revision pauses playback and reloads state without replaying the rejected command. Connection failures remain visible; there is no fallback to simulated live data.
+While paused, snapshots poll every 2.5 seconds without blocking controls. A response for an older revision or a different warehouse is ignored. User commands are serialized, and a stale revision pauses playback and reloads state without replaying the rejected command.
 
 ## Hosted frontend
 
@@ -48,6 +54,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright serves the production build on port 4173 and calls the real API across origins. Tests create warehouses; use only the disposable test environment. They verify full delivery playback, reload, all views, stale revision recovery, task controls, preserved cargo after failure, and visible connection errors. Screenshots/traces go to ignored `test-results/`.
+Playwright serves the production build on port 4173. The local tests cover automatic motion, completion, pause, resume, stepping, and timer cleanup across the three views. The live tests use the real API and PostgreSQL for restart, manual and automatic assignment, refresh feedback, stale replies, failure handling, and persisted deliveries after reload. Use a disposable database because the browser tests create warehouses. Screenshots and traces are saved in the ignored `test-results/` directory.
 
 The original burgundy/ivory styling and controls are retained. The Three.js production bundle currently triggers Vite's advisory size warning; builds still succeed.

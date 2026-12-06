@@ -36,10 +36,12 @@ Our backend provides REST API endpoints that the frontend can use.
 | PUT | `/api/warehouses/{id}/robots/{robotId}/enabled` | Enable or disable a robot |
 | POST | `/api/warehouses/{id}/tasks` | Create a delivery task |
 | POST | `/api/warehouses/{id}/tasks/{taskId}/assign` | Assign a robot |
+| GET | `/api/warehouses/{id}/tasks/{taskId}/eligible-robots` | Return the revision and eligible robot IDs for a pending delivery |
 | POST | `/api/warehouses/{id}/tasks/assign-next` | Assign the highest-priority eligible pending task |
 | POST | `/api/warehouses/{id}/tasks/{taskId}/cancel` | Cancel a task |
 | POST | `/api/warehouses/{id}/tasks/{taskId}/fail` | Mark an unfinished task failed; preserve carried cargo |
 | POST | `/api/warehouses/{id}/ticks` | Advance the simulation |
+| POST | `/api/warehouses/{id}/restart` | Create a fresh persisted run from a saved starting setup |
 | GET | `/health` | Process liveness |
 | GET | `/health/ready` | Database connectivity and migration readiness |
 
@@ -73,6 +75,12 @@ All objects are validated before the single atomic save. With `assignTasks: true
 ### Error behavior
 
 Errors use Problem Details and a `code`: malformed/missing JSON fields return 400, missing warehouse/task/robot returns 404, and invalid transitions or unavailable resources return 409. `stale_revision` and `concurrent_change` mean refresh the snapshot and ask the user to retry; never silently replay a tick. `no_eligible_task` is a business conflict, not a connection failure.
+
+### Manual assignment and restart
+
+The eligibility endpoint returns `{revision, eligibleRobotIds}` for a pending task. It uses the same domain rules as `POST .../assign`, including enabled and idle state, no carried cargo, capacity, reachable pickup and dropoff, and the 10-point battery reserve. Submit `{expectedRevision, robotId}` to assign a specific robot. The server checks the revision and eligibility again before saving. `assign-next` remains available for priority dispatch.
+
+Restart accepts `{expectedRevision}` and returns HTTP 201 with the new warehouse snapshot and its `Location`. Assigned demos save their initial setup at creation. Manually assembled warehouses save it immediately before their first tick. At tick 0 the current setup can be copied if there is at least one robot. A new run starts at tick and revision 0 with fresh task IDs, original pending or assigned deliveries, and no movement reservations or waiting state. The original run is unchanged. Snapshots expose `canRestart`. A previously advanced run without a saved setup returns `restart_unavailable`; the last recorded positions are insufficient to reconstruct its start.
 
 ## 4. Business Rules
 
@@ -112,7 +120,7 @@ These rules help make robot assignment and movement more realistic.
 
 We use xUnit to test our backend and simulation.
 
-The final integration passed 104 backend tests with disposable PostgreSQL and no skips. [The verification report](final-integration.md) records the current environment and browser checks.
+The [coverage and regression report](test-coverage/README.md) records the current backend tests, browser checks, and measurement scope.
 
 We also tested a complete delivery that finished in six simulation ticks.
 

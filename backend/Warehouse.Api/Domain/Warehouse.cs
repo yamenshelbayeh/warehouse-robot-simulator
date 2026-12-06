@@ -190,6 +190,47 @@ public sealed class Warehouse
         int? requestedRobotId,
         ISimulationAlgorithms algorithms)
     {
+        var (task, eligible) = FindAssignmentOptions(taskId, algorithms);
+
+        if (requestedRobotId is int requested)
+        {
+            _ = RobotById(requested);
+
+            Require(
+                eligible.Any(r => r.Id == requested),
+                "robot_ineligible",
+                "Robot must be enabled, idle, reachable, have enough capacity and battery for both legs plus 10 reserve.");
+        }
+
+        var selectedId = requestedRobotId ??
+            algorithms.FindBestRobot(
+                this, eligible, task.Pickup);
+
+        Require(
+            selectedId.HasValue,
+            "no_eligible_robot",
+            "No robot can perform this task with the required battery reserve.");
+
+        var robot = RobotById(selectedId!.Value);
+
+        var assignment = new TaskAssignment(
+            Id, task.Id, robot.Id, Tick);
+
+        Assignments.Add(assignment);
+
+        task.Status = DeliveryStatus.Assigned;
+        robot.State = RobotState.MovingToPickup;
+        robot.WaitTicks = 0;
+
+        return assignment;
+    }
+
+    public IReadOnlyList<int> EligibleRobotIds(Guid taskId, ISimulationAlgorithms algorithms)
+        => FindAssignmentOptions(taskId, algorithms).Robots.Select(robot => robot.Id).Order().ToArray();
+
+    private (DeliveryTask Task, List<WarehouseRobot> Robots) FindAssignmentOptions(
+        Guid taskId, ISimulationAlgorithms algorithms)
+    {
         var task = TaskById(taskId);
 
         Require(
@@ -225,37 +266,7 @@ public sealed class Warehouse
             })
             .ToList();
 
-        if (requestedRobotId is int requested)
-        {
-            _ = RobotById(requested);
-
-            Require(
-                eligible.Any(r => r.Id == requested),
-                "robot_ineligible",
-                "Robot must be enabled, idle, reachable, have enough capacity and battery for both legs plus 10 reserve.");
-        }
-
-        var selectedId = requestedRobotId ??
-            algorithms.FindBestRobot(
-                this, eligible, task.Pickup);
-
-        Require(
-            selectedId.HasValue,
-            "no_eligible_robot",
-            "No robot can perform this task with the required battery reserve.");
-
-        var robot = RobotById(selectedId!.Value);
-
-        var assignment = new TaskAssignment(
-            Id, task.Id, robot.Id, Tick);
-
-        Assignments.Add(assignment);
-
-        task.Status = DeliveryStatus.Assigned;
-        robot.State = RobotState.MovingToPickup;
-        robot.WaitTicks = 0;
-
-        return assignment;
+        return (task, eligible);
     }
 
     public void CancelTask(Guid taskId)

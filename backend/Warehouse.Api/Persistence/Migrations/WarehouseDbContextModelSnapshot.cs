@@ -17,7 +17,7 @@ namespace Warehouse.Api.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.10")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -175,6 +175,9 @@ namespace Warehouse.Api.Persistence.Migrations
 
                     b.Property<int>("Rows")
                         .HasColumnType("integer");
+
+                    b.Property<string>("ScenarioSeed")
+                        .HasColumnType("jsonb");
 
                     b.Property<long>("Tick")
                         .HasColumnType("bigint");

@@ -1,23 +1,23 @@
 Summary
-  Generated on: 12/6/2026 - 3:55:49 AM
-  Coverage date: 12/6/2026 - 3:55:36 AM - 12/6/2026 - 3:55:47 AM
+  Generated on: 12/6/2026 - 2:27:26 PM
+  Coverage date: 12/6/2026 - 2:27:00 PM - 12/6/2026 - 2:27:17 PM
   Parser: MultiReport (2x Cobertura)
   Assemblies: 2
-  Classes: 50
-  Files: 28
-  Line coverage: 91.7%
-  Covered lines: 2931
+  Classes: 55
+  Files: 31
+  Line coverage: 92.7%
+  Covered lines: 3341
   Uncovered lines: 262
-  Coverable lines: 3193
-  Total lines: 4427
-  Branch coverage: 73.9% (461 of 623)
-  Covered branches: 461
-  Total branches: 623
-  Method coverage: 93.1% (219 of 235)
-  Full method coverage: 88.5% (208 of 235)
-  Covered methods: 219
-  Fully covered methods: 208
-  Total methods: 235
+  Coverable lines: 3603
+  Total lines: 4923
+  Branch coverage: 75.1% (494 of 657)
+  Covered branches: 494
+  Total branches: 657
+  Method coverage: 93.7% (239 of 255)
+  Full method coverage: 89.4% (228 of 255)
+  Covered methods: 239
+  Fully covered methods: 228
+  Total methods: 255
 
 Simulation                                                               99.4%
   Simulation.Algorithms.AStarPathfinder                                  97.5%
@@ -34,13 +34,17 @@ Simulation                                                               99.4%
   Simulation.Models.SampleWarehouse                                       100%
   Simulation.Models.WarehouseGrid                                         100%
 
-Warehouse.Api                                                            90.7%
+Warehouse.Api                                                            91.9%
   Microsoft.AspNetCore.OpenApi.Generated                                 36.2%
-  Program                                                                98.1%
+  Program                                                                98.2%
   System.Runtime.CompilerServices                                           0%
+  Warehouse.Api.Application.ScenarioDelivery                              100%
+  Warehouse.Api.Application.ScenarioRobot                                 100%
+  Warehouse.Api.Application.ScenarioSeed                                  100%
   Warehouse.Api.Application.WarehouseService                              100%
   Warehouse.Api.Contracts.AddRobotRequest                                 100%
   Warehouse.Api.Contracts.AddTaskRequest                                  100%
+  Warehouse.Api.Contracts.AssignmentOptions                               100%
   Warehouse.Api.Contracts.AssignmentView                                  100%
   Warehouse.Api.Contracts.AssignTaskRequest                               100%
   Warehouse.Api.Contracts.CellInput                                       100%
@@ -70,5 +74,6 @@ Warehouse.Api                                                            90.7%
   Warehouse.Api.Integration.SimulationAdapter                            95.6%
   Warehouse.Api.Persistence.Migrations.AddRobotWaitTicks                  100%
   Warehouse.Api.Persistence.Migrations.InitialWarehouse                   100%
+  Warehouse.Api.Persistence.Migrations.SaveScenarioSeed                   100%
   Warehouse.Api.Persistence.Migrations.WarehouseDbContextModelSnapshot    100%
   Warehouse.Api.Persistence.WarehouseDbContext                            100%

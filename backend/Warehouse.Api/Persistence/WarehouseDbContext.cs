@@ -15,6 +15,7 @@ public sealed class WarehouseDbContext(DbContextOptions<WarehouseDbContext> opti
         warehouse.Property(w => w.Id).ValueGeneratedNever();
         warehouse.Property(w => w.Name).HasMaxLength(100).IsRequired();
         warehouse.Property(w => w.Revision).IsConcurrencyToken();
+        warehouse.Property<string>("ScenarioSeed").HasColumnType("jsonb").IsRequired(false);
         warehouse.HasMany(w => w.Cells).WithOne().HasForeignKey(c => c.WarehouseId);
         warehouse.HasMany(w => w.Robots).WithOne().HasForeignKey(r => r.WarehouseId);
         warehouse.HasMany(w => w.Tasks).WithOne().HasForeignKey(t => t.WarehouseId);
