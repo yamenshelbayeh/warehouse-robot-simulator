@@ -15,6 +15,52 @@ namespace Warehouse.Api.Tests;
 public sealed class MigrationUpgradeTests
 {
     [PostgresFact]
+    public async Task DisposableDatabaseCanRollBackAndReapplyBothMigrations()
+    {
+        const string initialMigration = "20261020140044_InitialWarehouse";
+        var settings = new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("WAREHOUSE_TEST_POSTGRES"))
+        {
+            Database = $"warehouse_tests_{Guid.NewGuid():N}"
+        };
+        await using var db = new WarehouseDbContext(new DbContextOptionsBuilder<WarehouseDbContext>()
+            .UseNpgsql(settings.ConnectionString).Options);
+        try
+        {
+            var migrator = db.GetService<IMigrator>();
+            await migrator.MigrateAsync();
+            var warehouse = WarehouseModel.Create("Rollback example", 1, 2);
+            warehouse.AddRobot(new(0, 0), 73, 4);
+            db.Warehouses.Add(warehouse);
+            await db.SaveChangesAsync();
+            db.ChangeTracker.Clear();
+
+            await migrator.MigrateAsync(initialMigration);
+            Assert.Equal(new[] { initialMigration }, await db.Database.GetAppliedMigrationsAsync());
+            Assert.Equal(73, Assert.Single(await db.Database.SqlQueryRaw<int>(
+                """SELECT "Battery" AS "Value" FROM "WarehouseRobot" """).ToListAsync()));
+            Assert.False(Assert.Single(await db.Database.SqlQueryRaw<bool>("""
+                SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public' AND table_name = 'WarehouseRobot'
+                      AND column_name = 'WaitTicks') AS "Value"
+                """).ToListAsync()));
+
+            await migrator.MigrateAsync(Migration.InitialDatabase);
+            Assert.Empty(await db.Database.GetAppliedMigrationsAsync());
+            Assert.False(Assert.Single(await db.Database.SqlQueryRaw<bool>("""
+                SELECT to_regclass('public."Warehouses"') IS NOT NULL AS "Value"
+                """).ToListAsync()));
+
+            await migrator.MigrateAsync();
+            Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+            Assert.Empty(await db.Warehouses.ToListAsync());
+        }
+        finally
+        {
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
+
+    [PostgresFact]
     public async Task UpgradePreservesExistingRobotAndReadinessRejectsOldSchema()
     {
         var settings = new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("WAREHOUSE_TEST_POSTGRES"))

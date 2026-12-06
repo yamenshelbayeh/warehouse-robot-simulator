@@ -1,0 +1,71 @@
+Summary
+  Generated on: 12/6/2026 - 3:55:50 AM
+  Coverage date: 12/6/2026 - 3:55:36 AM - 12/6/2026 - 3:55:47 AM
+  Parser: MultiReport (2x Cobertura)
+  Assemblies: 2
+  Classes: 47
+  Files: 24
+  Line coverage: 99.1%
+  Covered lines: 1884
+  Uncovered lines: 16
+  Coverable lines: 1900
+  Total lines: 2807
+  Branch coverage: 95.9% (400 of 417)
+  Covered branches: 400
+  Total branches: 417
+  Method coverage: 99.5% (206 of 207)
+  Full method coverage: 97.5% (202 of 207)
+  Covered methods: 206
+  Fully covered methods: 202
+  Total methods: 207
+
+Simulation                                                 99.4%
+  Simulation.Algorithms.AStarPathfinder                    97.5%
+  Simulation.Algorithms.CollisionAvoidance                  100%
+  Simulation.Algorithms.DeadlockDetector                    100%
+  Simulation.Algorithms.DeadlockRecoveryPlanner             100%
+  Simulation.Algorithms.DeliveryTaskCandidate               100%
+  Simulation.Algorithms.DeliveryTaskScheduler               100%
+  Simulation.Algorithms.RecoveryMove                        100%
+  Simulation.Algorithms.RobotWaitingDependency              100%
+  Simulation.Algorithms.RobotWaitTracker                    100%
+  Simulation.Algorithms.TaskAssigner                        100%
+  Simulation.Models.Robot                                   100%
+  Simulation.Models.SampleWarehouse                         100%
+  Simulation.Models.WarehouseGrid                           100%
+
+Warehouse.Api                                                99%
+  Program                                                  98.1%
+  Warehouse.Api.Application.WarehouseService                100%
+  Warehouse.Api.Contracts.AddRobotRequest                   100%
+  Warehouse.Api.Contracts.AddTaskRequest                    100%
+  Warehouse.Api.Contracts.AssignmentView                    100%
+  Warehouse.Api.Contracts.AssignTaskRequest                 100%
+  Warehouse.Api.Contracts.CellInput                         100%
+  Warehouse.Api.Contracts.CellView                          100%
+  Warehouse.Api.Contracts.CreateWarehouseRequest            100%
+  Warehouse.Api.Contracts.InitialRobot                      100%
+  Warehouse.Api.Contracts.InitialTask                       100%
+  Warehouse.Api.Contracts.ReservationView                   100%
+  Warehouse.Api.Contracts.RevisionRequest                   100%
+  Warehouse.Api.Contracts.RobotView                         100%
+  Warehouse.Api.Contracts.SetCellRequest                    100%
+  Warehouse.Api.Contracts.SetRobotEnabledRequest            100%
+  Warehouse.Api.Contracts.TaskView                          100%
+  Warehouse.Api.Contracts.WarehouseSnapshot                 100%
+  Warehouse.Api.Domain.CellReservation                      100%
+  Warehouse.Api.Domain.DeliveryFailureHandler               100%
+  Warehouse.Api.Domain.DeliveryTask                         100%
+  Warehouse.Api.Domain.GridCell                             100%
+  Warehouse.Api.Domain.ISimulationAlgorithms                  0%
+  Warehouse.Api.Domain.Position                             100%
+  Warehouse.Api.Domain.RuleViolation                        100%
+  Warehouse.Api.Domain.TaskAssignment                       100%
+  Warehouse.Api.Domain.Warehouse                            100%
+  Warehouse.Api.Domain.WarehouseRobot                       100%
+  Warehouse.Api.Integration.DeliveryPriorityDispatcher      100%
+  Warehouse.Api.Integration.RobotBlockageAnalyzer          94.6%
+  Warehouse.Api.Integration.SimulationAdapter              95.6%
+  Warehouse.Api.Persistence.Migrations.AddRobotWaitTicks    100%
+  Warehouse.Api.Persistence.Migrations.InitialWarehouse     100%
+  Warehouse.Api.Persistence.WarehouseDbContext              100%

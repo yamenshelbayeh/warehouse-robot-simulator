@@ -1,42 +1,42 @@
 Summary
-  Generated on: 12/5/2026 - 6:20:19 PM
-  Coverage date: 12/5/2026 - 6:19:23 PM - 12/5/2026 - 6:19:31 PM
+  Generated on: 12/6/2026 - 3:55:49 AM
+  Coverage date: 12/6/2026 - 3:55:36 AM - 12/6/2026 - 3:55:47 AM
   Parser: MultiReport (2x Cobertura)
   Assemblies: 2
   Classes: 50
   Files: 28
-  Line coverage: 85%
-  Covered lines: 2716
-  Uncovered lines: 477
+  Line coverage: 91.7%
+  Covered lines: 2931
+  Uncovered lines: 262
   Coverable lines: 3193
   Total lines: 4427
-  Branch coverage: 58.2% (363 of 623)
-  Covered branches: 363
+  Branch coverage: 73.9% (461 of 623)
+  Covered branches: 461
   Total branches: 623
-  Method coverage: 87.6% (206 of 235)
-  Full method coverage: 81.7% (192 of 235)
-  Covered methods: 206
-  Fully covered methods: 192
+  Method coverage: 93.1% (219 of 235)
+  Full method coverage: 88.5% (208 of 235)
+  Covered methods: 219
+  Fully covered methods: 208
   Total methods: 235
 
-Simulation                                                               90.5%
+Simulation                                                               99.4%
   Simulation.Algorithms.AStarPathfinder                                  97.5%
   Simulation.Algorithms.CollisionAvoidance                                100%
-  Simulation.Algorithms.DeadlockDetector                                 85.9%
-  Simulation.Algorithms.DeadlockRecoveryPlanner                          86.3%
+  Simulation.Algorithms.DeadlockDetector                                  100%
+  Simulation.Algorithms.DeadlockRecoveryPlanner                           100%
   Simulation.Algorithms.DeliveryTaskCandidate                             100%
   Simulation.Algorithms.DeliveryTaskScheduler                             100%
   Simulation.Algorithms.RecoveryMove                                      100%
   Simulation.Algorithms.RobotWaitingDependency                            100%
-  Simulation.Algorithms.RobotWaitTracker                                 77.4%
-  Simulation.Algorithms.TaskAssigner                                     95.6%
+  Simulation.Algorithms.RobotWaitTracker                                  100%
+  Simulation.Algorithms.TaskAssigner                                      100%
   Simulation.Models.Robot                                                 100%
   Simulation.Models.SampleWarehouse                                       100%
   Simulation.Models.WarehouseGrid                                         100%
 
-Warehouse.Api                                                            84.3%
-  Microsoft.AspNetCore.OpenApi.Generated                                    1%
-  Program                                                                92.6%
+Warehouse.Api                                                            90.7%
+  Microsoft.AspNetCore.OpenApi.Generated                                 36.2%
+  Program                                                                98.1%
   System.Runtime.CompilerServices                                           0%
   Warehouse.Api.Application.WarehouseService                              100%
   Warehouse.Api.Contracts.AddRobotRequest                                 100%
@@ -51,8 +51,8 @@ Warehouse.Api                                                            84.3%
   Warehouse.Api.Contracts.ReservationView                                 100%
   Warehouse.Api.Contracts.RevisionRequest                                 100%
   Warehouse.Api.Contracts.RobotView                                       100%
-  Warehouse.Api.Contracts.SetCellRequest                                    0%
-  Warehouse.Api.Contracts.SetRobotEnabledRequest                            0%
+  Warehouse.Api.Contracts.SetCellRequest                                  100%
+  Warehouse.Api.Contracts.SetRobotEnabledRequest                          100%
   Warehouse.Api.Contracts.TaskView                                        100%
   Warehouse.Api.Contracts.WarehouseSnapshot                               100%
   Warehouse.Api.Domain.CellReservation                                    100%
@@ -63,12 +63,12 @@ Warehouse.Api                                                            84.3%
   Warehouse.Api.Domain.Position                                           100%
   Warehouse.Api.Domain.RuleViolation                                      100%
   Warehouse.Api.Domain.TaskAssignment                                     100%
-  Warehouse.Api.Domain.Warehouse                                         98.2%
+  Warehouse.Api.Domain.Warehouse                                          100%
   Warehouse.Api.Domain.WarehouseRobot                                     100%
-  Warehouse.Api.Integration.DeliveryPriorityDispatcher                     95%
+  Warehouse.Api.Integration.DeliveryPriorityDispatcher                    100%
   Warehouse.Api.Integration.RobotBlockageAnalyzer                        94.6%
   Warehouse.Api.Integration.SimulationAdapter                            95.6%
-  Warehouse.Api.Persistence.Migrations.AddRobotWaitTicks                 98.4%
-  Warehouse.Api.Persistence.Migrations.InitialWarehouse                  97.3%
+  Warehouse.Api.Persistence.Migrations.AddRobotWaitTicks                  100%
+  Warehouse.Api.Persistence.Migrations.InitialWarehouse                   100%
   Warehouse.Api.Persistence.Migrations.WarehouseDbContextModelSnapshot    100%
   Warehouse.Api.Persistence.WarehouseDbContext                            100%
