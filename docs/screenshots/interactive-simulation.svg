@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="100" viewBox="0 0 1200 100" role="img" aria-labelledby="title">
+  <title id="title">Interactive Simulation</title>
+  <defs>
+    <linearGradient id="burgundy" x2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#500B23"/>
+      <stop offset="1" stop-color="#8B1538"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#F7F5F1" stroke-opacity=".13"/>
+    </pattern>
+  </defs>
+  <rect x=".5" y=".5" width="1199" height="99" rx="9" fill="url(#burgundy)" stroke="#D3A5B5" stroke-opacity=".45"/>
+  <rect x="839" y="1" width="360" height="98" rx="8" fill="url(#grid)"/>
+  <path d="M40 25v50" fill="none" stroke="#F6BBCD" stroke-width="3" stroke-linecap="round"/>
+  <text x="65" y="66" fill="#F7F5F1" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="46" font-weight="650">Interactive Simulation</text>
+  <g transform="translate(1090 18)" fill="none" stroke="#F6BBCD" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 16 28 1l28 15-28 15L0 16v30l28 15 28-15V16M28 31v30m-14-38L42 8m-28 31 14 8 14-8"/>
+  </g>
+</svg>

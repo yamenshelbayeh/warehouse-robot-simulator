@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="352" viewBox="0 0 1200 352" role="img" aria-labelledby="title description">
+  <title id="title">WAREHOUSE / OS</title>
+  <desc id="description">Intelligent Warehouse Robot Simulator. SDE Maniacs — Runtime Terror. University of Debrecen — 2026.</desc>
+  <defs>
+    <linearGradient id="burgundy" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#500B23"/>
+      <stop offset="1" stop-color="#8B1538"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#F7F5F1" stroke-opacity=".12"/>
+    </pattern>
+    <pattern id="major-grid" width="120" height="120" patternUnits="userSpaceOnUse">
+      <path d="M120 0H0V120" fill="none" stroke="#F7F5F1" stroke-opacity=".16"/>
+    </pattern>
+    <linearGradient id="grid-fade" x2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="white" stop-opacity=".21"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="grid-visibility">
+      <rect width="1200" height="352" fill="url(#grid-fade)"/>
+    </mask>
+    <clipPath id="frame">
+      <rect width="1200" height="352" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="352" fill="url(#burgundy)"/>
+    <g mask="url(#grid-visibility)">
+      <rect width="1200" height="352" fill="url(#grid)"/>
+      <rect width="1200" height="352" fill="url(#major-grid)"/>
+    </g>
+
+    <g transform="translate(814 63)" fill="none" stroke="#F7F5F1" stroke-linejoin="round">
+      <path d="M0 22V0H22M302 0h22v22M324 204v22h-22M22 226H0v-22" opacity=".58"/>
+      <rect x="18" y="18" width="288" height="190" rx="4" stroke-opacity=".35"/>
+      <path d="M42 166h240M42 58h240M94 42v142m68-142v142m68-142v142" stroke-opacity=".22" stroke-dasharray="4 6"/>
+      <g fill="#F7F5F1" fill-opacity=".08" stroke-opacity=".5">
+        <rect x="56" y="76" width="30" height="72" rx="3"/>
+        <rect x="105" y="76" width="30" height="72" rx="3"/>
+        <rect x="190" y="76" width="30" height="72" rx="3"/>
+        <rect x="239" y="76" width="30" height="72" rx="3"/>
+      </g>
+      <path d="M56 100h30m-30 24h30m19-24h30m-30 24h30m55-24h30m-30 24h30m19-24h30m-30 24h30" stroke-opacity=".38"/>
+      <path d="M55 170h107V53h104" stroke="#FFD7E1" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round"/>
+      <rect x="148" y="98" width="28" height="28" rx="6" fill="#701230" stroke="#FFD7E1" stroke-width="2"/>
+      <path d="M156 111h12" stroke="#FFD7E1" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="55" cy="170" r="5" fill="#FFD7E1" stroke="none"/>
+      <circle cx="266" cy="53" r="5" fill="#FFD7E1" stroke="none"/>
+    </g>
+
+    <g fill="#F7F5F1" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+      <path d="M64 59h60" fill="none" stroke="#F6BBCD" stroke-width="3"/>
+      <text x="60" y="145" font-size="82" font-weight="750" letter-spacing="2">WAREHOUSE <tspan fill="#F6BBCD">/</tspan> OS</text>
+      <text x="64" y="202" fill="#F5E4E9" font-size="34" font-weight="500">Intelligent Warehouse Robot Simulator</text>
+      <path d="M64 239h672" fill="none" stroke="#F7F5F1" stroke-opacity=".26"/>
+      <text x="64" y="277" font-size="23" font-weight="650">SDE Maniacs — Runtime Terror</text>
+      <text x="64" y="310" fill="#F5D7DF" font-size="22">University of Debrecen — 2026</text>
+    </g>
+  </g>
+  <rect x=".5" y=".5" width="1199" height="351" rx="17.5" fill="none" stroke="#D3A5B5" stroke-opacity=".45"/>
+</svg>
