@@ -1,69 +1,38 @@
+<h1><img src="docs/screenshots/warehouse-os-banner.svg" width="1200" alt="Warehouse / OS — Intelligent Warehouse Robot Simulator. SDE Maniacs — Runtime Terror. University of Debrecen — 2026."></h1>
+
+<div align="center">
+
+![Status: Deployed](https://img.shields.io/badge/Status-Deployed-8B1538?style=flat-square&labelColor=500B23)
+![Release: Phase 2](https://img.shields.io/badge/Release-Phase%202-8B1538?style=flat-square&labelColor=500B23)
+![Platform: Web](https://img.shields.io/badge/Platform-Web-8B1538?style=flat-square&labelColor=500B23)
+
+[**Launch Warehouse/OS**](https://warehouse-robot-simulator.vercel.app/) · [**Documentation**](docs/) · [**Coverage report**](docs/test-coverage/README.md)
+
+</div>
+
+Warehouse/OS coordinates autonomous mobile robots in an interactive warehouse. Explore 2D and 3D simulations, monitor the fleet, and manage persistent deliveries from a single dashboard.
 
 ## Platform Showcase
 
-<div align="center">
+Select a screenshot to open it at full resolution.
 
-<img src="docs/screenshots/simulation.png" width="100%" alt="Warehouse/OS interactive 3D warehouse simulation"/>
+<h3><img src="docs/screenshots/interactive-simulation.svg" width="1200" alt="Interactive Simulation"></h3>
 
-**Interactive 3D Warehouse — Real-time multi-robot coordination**
+Follow multi-robot movement in the 3D warehouse and inspect each robot as the simulation runs.
 
-<br/>
+<a href="docs/screenshots/simulation.png"><img src="docs/screenshots/simulation.png" width="1200" alt="Interactive 3D warehouse with three robots, storage racks, playback controls and the robot inspector."></a>
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/overview.png" width="100%" alt="Fleet overview"/>
-      <br/>
-      <b>Fleet Intelligence</b>
-      <br/>
-      System status, robot monitoring and simulation analytics.
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/deliveries.png" width="100%" alt="Delivery management"/>
-      <br/>
-      <b>Delivery Operations</b>
-      <br/>
-      Priority scheduling, task assignment and persistent delivery management.
-    </td>
-  </tr>
-</table>
+<h3><img src="docs/screenshots/fleet-intelligence.svg" width="1200" alt="Fleet Intelligence"></h3>
 
-</div>
+Review system status, battery levels, robot positions, and simulation progress.
 
----
+<a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" width="1200" alt="Fleet overview dashboard with warehouse metrics, robot status and battery levels, and simulation progress."></a>
 
-<div align="center">
+<h3><img src="docs/screenshots/delivery-operations.svg" width="1200" alt="Delivery Operations"></h3>
 
-# WAREHOUSE / OS
+Create and prioritize delivery tasks, assign eligible robots, and track progress in Live Backend mode.
 
-### Intelligent Warehouse Robot Simulator
-
-**Autonomous navigation · Fleet coordination · Intelligent delivery management**
-
-A multi-robot simulation platform combining intelligent pathfinding, real-time visualization and persistent warehouse operations.
-
-![Status](https://img.shields.io/badge/STATUS-DEPLOYED-16856B?style=for-the-badge)
-![Version](https://img.shields.io/badge/RELEASE-PHASE%202-8B1538?style=for-the-badge)
-![Platform](https://img.shields.io/badge/PLATFORM-WEB-343238?style=for-the-badge)
-
-[**Launch Application**](https://warehouse-robot-simulator.vercel.app/) · [Documentation](docs/) · [Test Coverage](docs/test-coverage/README.md)
-
----
-
-![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-242127?style=flat-square&logo=threedotjs)
-![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-
-**SDE MANIACS — RUNTIME TERROR**
-
-University of Debrecen · Software Development for Engineers · 2026
-
-</div>
-
----
+<a href="docs/screenshots/deliveries.png"><img src="docs/screenshots/deliveries.png" width="1200" alt="Delivery management workspace with task creation, assignment controls and a table of persisted deliveries."></a>
 
 ## 01 / Overview
 
@@ -179,6 +148,13 @@ flowchart TD
 
 ## 06 / Technology Stack
 
+![React 19](https://img.shields.io/badge/React-19-8B1538?style=flat-square&labelColor=500B23&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-8B1538?style=flat-square&logo=typescript&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-8B1538?style=flat-square&logo=threedotjs&logoColor=white)
+![.NET 10](https://img.shields.io/badge/.NET-10-8B1538?style=flat-square&labelColor=500B23&logo=dotnet&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-8B1538?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-8B1538?style=flat-square&logo=docker&logoColor=white)
+
 | Layer | Technologies |
 |---|---|
 | Frontend | React 19, TypeScript, Vite 6 |
@@ -200,11 +176,11 @@ The project uses automated backend tests and browser-based integration tests aga
 
 <div align="center">
 
-![Backend Tests](https://img.shields.io/badge/BACKEND_TESTS-142%2F142-16856B?style=for-the-badge)
-![Browser Tests](https://img.shields.io/badge/BROWSER_TESTS-18%2F18-16856B?style=for-the-badge)
+![Backend Tests](https://img.shields.io/badge/BACKEND_TESTS-142%2F142-8B1538?style=for-the-badge&labelColor=500B23)
+![Browser Tests](https://img.shields.io/badge/BROWSER_TESTS-18%2F18-8B1538?style=for-the-badge&labelColor=500B23)
 
-![Line Coverage](https://img.shields.io/badge/LINE_COVERAGE-92.7%25-8B1538?style=for-the-badge)
-![Handwritten Coverage](https://img.shields.io/badge/HANDWRITTEN_LINES-99.2%25-8B1538?style=for-the-badge)
+![Line Coverage](https://img.shields.io/badge/LINE_COVERAGE-92.7%25-8B1538?style=for-the-badge&labelColor=500B23)
+![Handwritten Coverage](https://img.shields.io/badge/HANDWRITTEN_LINES-99.2%25-8B1538?style=for-the-badge&labelColor=500B23)
 
 </div>
 
@@ -238,7 +214,7 @@ Frontend browser tests are reported separately and do not contribute to backend 
 - Workspace navigation and camera preservation.
 - 3D robot movement and responsive layouts.
 
-[Coverage methodology](docs/test-coverage/README.md) · [HTML report](docs/test-coverage/index.html) · [Coverage summary](docs/test-coverage/Summary.txt) · [GitHub Actions](../../actions)
+[Coverage methodology](docs/test-coverage/README.md) · [HTML report](docs/test-coverage/index.html) · [Coverage summary](docs/test-coverage/Summary.txt) · [GitHub Actions](https://github.com/yamenshelbayeh/warehouse-robot-simulator/actions)
 
 ## 08 / Cloud Deployment
 
@@ -380,6 +356,8 @@ warehouse-robot-simulator/
 
 ### SDE MANIACS — RUNTIME TERROR
 
+University of Debrecen · Software Development for Engineers · 2026
+
 </div>
 
 | Team member | Primary responsibility |
@@ -392,7 +370,7 @@ Development was organized through GitHub branches, pull requests, code integrati
 
 <div align="center">
 
-[Contributors](../../graphs/contributors) · [Repository Network](../../network) · [Pull Requests](../../pulls?q=is%3Apr)
+[Contributors](https://github.com/yamenshelbayeh/warehouse-robot-simulator/graphs/contributors) · [Repository Network](https://github.com/yamenshelbayeh/warehouse-robot-simulator/network) · [Pull Requests](https://github.com/yamenshelbayeh/warehouse-robot-simulator/pulls?q=is%3Apr)
 
 </div>
 
