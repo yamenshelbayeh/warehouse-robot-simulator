@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Group, InstancedMesh, MathUtils, Matrix4, OrthographicCamera, Shape, Vector3 } from 'three';
@@ -23,6 +23,7 @@ export type Warehouse3DProps = {
   dropoffs?: Position[];
   robots?: WarehouseRobot3D[];
   preview?: boolean;
+  resetPose?: boolean;
 };
 
 type Point = [number, number, number];
@@ -34,6 +35,18 @@ const stationColors = { pickup: '#157462', dropoff: '#8b1538' };
 const shell = new RoundedBoxGeometry(.76, .19, .67, 2, .065);
 const bumper = new RoundedBoxGeometry(.78, .106, .70, 2, .041);
 const deck = new RoundedBoxGeometry(.55, .022, .48, 2, .010);
+const robotMoveDuration = 200;
+const motionPreference = '(prefers-reduced-motion: reduce)';
+
+function subscribeToMotionPreference(onChange: () => void) {
+  const media = window.matchMedia(motionPreference);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia(motionPreference).matches;
+}
 
 function toWorld(position: Position, rows: number, columns: number): Point {
   return [position.column - (columns - 1) / 2, 0, position.row - (rows - 1) / 2];
@@ -161,50 +174,87 @@ function Station({ position, type }: { position: Point; type: keyof typeof stati
   </group>;
 }
 
-function MovingRobot({ target, robot, register }: {
+type RobotMotion = { startedAt: number; x: number; z: number; heading: number; turn: number };
+
+function MovingRobot({ target: [x, , z], robot, groups, reduceMotion, resetPose }: {
   target: Point;
   robot: WarehouseRobot3D;
-  register: (id: string, group: Group | null) => void;
+  groups: Map<string, Group>;
+  reduceMotion: boolean;
+  resetPose: boolean;
 }) {
   const ref = useRef<Group>(null);
-  const initial = useRef(target);
-  const heading = useRef(0);
-  const previous = useRef(target);
-  const color = getRobotColor(robot.id);
-  const active = /Moving|Picking|Dropping|ToPickup|ToDropoff/.test(robot.status ?? '');
-  const led = active ? '#7ae0c8' : '#b4cde1';
-  const reduceMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const initial = useRef<Point>([x, 0, z]);
+  const destination = useRef({ x, z, heading: 0 });
+  const motion = useRef<RobotMotion | null>(null);
+  const { id } = robot;
+  const invalidate = useThree(state => state.invalidate);
+  const register = useCallback((group: Group | null) => {
+    ref.current = group;
+    if (group) groups.set(id, group);
+    else groups.delete(id);
+  }, [groups, id]);
 
-  // The target comes directly from the current simulation cell. Only the displayed
-  // position and heading interpolate. Neither is used by the simulator.
-  useFrame(({ invalidate }, delta) => {
+  useLayoutEffect(() => {
     const body = ref.current;
     if (!body) return;
-    const dx = target[0] - previous.current[0];
-    const dz = target[2] - previous.current[2];
-    if (dx || dz) heading.current = Math.atan2(dx, dz);
-    previous.current = target;
+    const previous = destination.current;
+    const dx = x - previous.x;
+    const dz = z - previous.z;
+    let heading = previous.heading;
+    if (resetPose) heading = 0;
+    else if (dx || dz) heading = Math.atan2(dx, dz);
+    destination.current = { x, z, heading };
 
-    const turn = Math.atan2(Math.sin(heading.current - body.rotation.y), Math.cos(heading.current - body.rotation.y));
-    const remaining = Math.hypot(target[0] - body.position.x, target[2] - body.position.z);
-    const settled = remaining < .002 && Math.abs(turn) < .003;
-    if (reduceMotion || settled) {
-      body.position.set(...target);
-      body.rotation.y = heading.current;
+    // Reset and discontinuous snapshots should not sweep through intervening cells.
+    if (resetPose || reduceMotion || Math.abs(dx) + Math.abs(dz) > 1) {
+      motion.current = null;
+      body.position.set(x, 0, z);
+      body.rotation.y = heading;
+      invalidate();
+      return;
+    }
+    if (!dx && !dz) return;
+
+    const angle = heading - body.rotation.y;
+    motion.current = {
+      startedAt: performance.now(), x: body.position.x, z: body.position.z, heading: body.rotation.y,
+      turn: Math.atan2(Math.sin(angle), Math.cos(angle)),
+    };
+    invalidate();
+  }, [x, z, invalidate, reduceMotion, resetPose]);
+
+  useFrame(() => {
+    const body = ref.current;
+    const start = motion.current;
+    if (!body || !start) return;
+    const target = destination.current;
+    // Use elapsed time so a delayed frame still reaches the authoritative cell.
+    const elapsed = performance.now() - start.startedAt;
+    if (elapsed >= robotMoveDuration) {
+      body.position.set(target.x, 0, target.z);
+      body.rotation.y = target.heading;
+      motion.current = null;
       return;
     }
 
-    const blend = 1 - Math.exp(-7 * Math.min(delta, .05));
-    body.position.x = MathUtils.lerp(body.position.x, target[0], blend);
-    body.position.z = MathUtils.lerp(body.position.z, target[2], blend);
-    body.rotation.y += turn * blend;
+    const progress = MathUtils.smoothstep(elapsed, 0, robotMoveDuration);
+    body.position.x = MathUtils.lerp(start.x, target.x, progress);
+    body.position.z = MathUtils.lerp(start.z, target.z, progress);
+    body.rotation.y = start.heading + start.turn * progress;
     invalidate();
   }, -1);
 
-  return <group position={initial.current} ref={group => {
-    ref.current = group;
-    register(robot.id, group);
-  }}>
+  const active = /Moving|Picking|Dropping|ToPickup|ToDropoff/.test(robot.status ?? '');
+  return <group position={initial.current} ref={register}>
+    <RobotBody id={id} active={active} />
+  </group>;
+}
+
+const RobotBody = memo(function RobotBody({ id, active }: { id: string; active: boolean }) {
+  const color = getRobotColor(id);
+  const led = active ? '#7ae0c8' : '#b4cde1';
+  return <>
     {[-.32, .32].flatMap(x => [-.19, .19].map(z => (
       <mesh key={`${x}/${z}`} position={[x, .11, z]} rotation={[0, 0, Math.PI / 2]} castShadow>
         <cylinderGeometry args={[.109, .109, .095, 14]} />
@@ -232,8 +282,8 @@ function MovingRobot({ target, robot, register }: {
       <boxGeometry args={[.23, .017, .018]} />
       <meshStandardMaterial color={led} emissive={led} emissiveIntensity={.42} />
     </mesh>
-  </group>;
-}
+  </>;
+});
 
 type Label = { chip: HTMLSpanElement; leader: HTMLSpanElement };
 type Rect = { x: number; y: number; width: number; height: number };
@@ -313,10 +363,11 @@ function LabelProjection({ groups, labels, racks }: {
   return null;
 }
 
-function WarehouseScene({ rows, columns, shelves, route, robots, pickups, dropoffs, groups, labels }: {
+function WarehouseScene({ rows, columns, shelves, route, robots, pickups, dropoffs, groups, labels, reduceMotion, resetPose }: {
   rows: number; columns: number; shelves: Position[]; route: Position[];
   robots: WarehouseRobot3D[]; pickups: Position[]; dropoffs: Position[];
   groups: Map<string, Group>; labels: Map<string, Label>;
+  reduceMotion: boolean; resetPose: boolean;
 }) {
   const rackPositions = useMemo(() => shelves.map(position => toWorld(position, rows, columns)), [shelves, rows, columns]);
   const size = useThree(state => state.size);
@@ -347,8 +398,8 @@ function WarehouseScene({ rows, columns, shelves, route, robots, pickups, dropof
     {pickups.map(p => <Station key={`p/${p.row}/${p.column}`} position={toWorld(p, rows, columns)} type="pickup" />)}
     {dropoffs.map(p => <Station key={`d/${p.row}/${p.column}`} position={toWorld(p, rows, columns)} type="dropoff" />)}
     {robots.map(robot => <MovingRobot key={robot.id} robot={robot} target={toWorld(robot.position, rows, columns)}
-      register={(id, group) => { if (group) groups.set(id, group); else groups.delete(id); }} />)}
-    <OrbitControls makeDefault enableDamping dampingFactor={.09} screenSpacePanning
+      groups={groups} reduceMotion={reduceMotion} resetPose={resetPose} />)}
+    <OrbitControls makeDefault enableDamping={!reduceMotion} dampingFactor={.09} screenSpacePanning
       target={[0, .18, 0]} minZoom={zoomLimitBase * .5} maxZoom={zoomLimitBase * 4}
       minPolarAngle={.14} maxPolarAngle={1.42} />
     <LabelProjection key={`${rows}/${columns}`} groups={groups} labels={labels} racks={rackPositions} />
@@ -357,6 +408,7 @@ function WarehouseScene({ rows, columns, shelves, route, robots, pickups, dropof
 
 export default function Warehouse3D(props: Warehouse3DProps) {
   const [cameraVersion, setCameraVersion] = useState(0);
+  const reduceMotion = useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion);
   const groups = useMemo(() => new Map<string, Group>(), []);
   const labels = useMemo(() => new Map<string, Label>(), []);
   const extent = Math.max(props.rows, props.columns, 4);
@@ -381,7 +433,8 @@ export default function Warehouse3D(props: Warehouse3DProps) {
           fallback={<div className="scene-fallback">3D rendering is unavailable. Use 2D View to inspect the warehouse.</div>}>
           <WarehouseScene rows={props.rows} columns={props.columns} shelves={props.shelves}
             route={props.routePositions ?? emptyPositions} pickups={pickups} dropoffs={dropoffs}
-            robots={robots} groups={groups} labels={labels} />
+            robots={robots} groups={groups} labels={labels}
+            reduceMotion={reduceMotion} resetPose={props.resetPose ?? false} />
         </Canvas>
         <div className="robot-label-layer">
           {robots.map(robot => (

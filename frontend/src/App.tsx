@@ -41,6 +41,11 @@ const demoShelves = new Set([
   '3,2',
 ]);
 
+const demoShelfPositions = Array.from(demoShelves, cell => {
+  const [row, column] = cell.split(',').map(Number);
+  return { row, column };
+});
+
 const key = (p: Position) =>
   `${p.row},${p.column}`;
 
@@ -377,13 +382,7 @@ export default function App() {
           .filter(c => c.type === 'Shelf')
           .map(c => c.position) ?? []
       )
-    : Array.from(demoShelves, cell => {
-        const [row, column] = cell
-          .split(',')
-          .map(Number);
-
-        return { row, column };
-      });
+    : demoShelfPositions;
 
   const cells = new Map(
     snapshot?.cells.map(c => [
@@ -976,6 +975,7 @@ useEffect(() => {
                   }))}
                   routePositions={activeFleetRobot.route}
                   preview={!live}
+                  resetPose={!live && fleet.tick === 0}
                 />
 
                 <div className="map-footnote">
@@ -989,6 +989,7 @@ useEffect(() => {
                   key={live ? snapshot?.id ?? 'unloaded' : 'demo'}
                   rows={rows}
                   columns={columns}
+                  resetPose={!live && step === 0}
                   robotPosition={position}
                   goal={goal}
                   shelves={shelfPositions}

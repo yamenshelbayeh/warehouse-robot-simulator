@@ -62,4 +62,6 @@ Playwright serves the production build on port 4173. The local tests cover autom
 
 The dashboard uses the Warehouse/OS burgundy and ivory palette and a drafting-style 2D floor plan. In 3D, the procedural AMRs use the same robot IDs and positions as the existing simulation. Storage racks use instanced meshes, and screen-space ID plates stay legible while the camera moves. Pickup and dropoff markers use distinct colors and arrow shapes.
 
+3D robot moves finish in 200 ms when frames are available. After a delayed frame, the model uses elapsed time to catch up to the current cell. Reduced-motion mode applies the new pose directly. The 3D motion regression tests check rendered positions on desktop and mobile, including frame gaps, stepping, playback, pause, completion and reset.
+
 The browser suite checks the three callouts for visibility, overlap and color separation with local and live data, and exercises movement, camera reset, orbit, pan, zoom and a narrow viewport. The workspace tests cover keyboard navigation, the live-only Deliveries tab, local and live playback across tabs, and camera and robot selection preservation. They save all five available mode/workspace combinations at desktop and mobile widths in the `workspace-navigation` test output. The Three.js bundle still produces Vite's advisory size warning.
