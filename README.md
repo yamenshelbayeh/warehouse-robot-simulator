@@ -389,24 +389,6 @@ Automatic charging, unattended task dispatch and failed-cargo recovery remain ou
 
 The deployed API is a shared demonstration environment without individual user authentication and should not be used to store sensitive production data.
 
-## 14 / Project Status
-
-| Milestone | Status |
-|---|---|
-| Simulation engine | Complete |
-| Backend & REST API | Complete |
-| PostgreSQL persistence | Complete |
-| Interactive 2D and 3D visualization | Complete |
-| Frontend & backend integration | Complete |
-| Premium frontend redesign | Complete |
-| Automated testing | Passed |
-| Coverage documentation | Complete |
-| Cloud deployment | Operational at final verification |
-
----
-
-<div align="center">
-
 ## WAREHOUSE / OS
 
 **Intelligent simulation. Coordinated movement. Connected operations.**
